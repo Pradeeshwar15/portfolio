@@ -1,0 +1,17 @@
+{
+  "name": "Pradeeshwar S | AI/ML Developer & Software Engineer",
+  "short_name": "Pradeeshwar S",
+  "description": "Portfolio of Pradeeshwar S — AI/ML Developer & Software Engineer specializing in LLMs, RAG, and Systems Engineering.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#020409",
+  "theme_color": "#00f3ff",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

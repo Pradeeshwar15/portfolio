@@ -1,0 +1,6 @@
+# robots.txt for Pradeeshwar S Portfolio
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://portfolio-pradeesh.vercel.app/sitemap.xml

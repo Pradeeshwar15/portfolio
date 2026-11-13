@@ -4,45 +4,44 @@
    ============================================================ */
 
 /* ── PAGE INTRO LOADER ─────────────────────────────────────────────────
-   IIFE — runs immediately when script.js is parsed.
-   Animation timeline:
-     300ms  → image fades in (spring pop)
-     700ms  → ring lights up clockwise
-    ~2000ms → ring fully lit
-    2300ms  → center swells then collapses
-    2550ms  → overlay dissolves (bg→transparent + blur)
-    3500ms  → element removed, body.page-loaded added
+   Snappy HUD power-on sequence (~900ms) with instant skip on click/keypress.
 ————————————————————————————————————————————————————— */
 (function initLoader() {
   const loader = document.getElementById('loader');
   const center = document.getElementById('loader-center');
   if (!loader || !center) return;
 
-  // Phase 1: Portrait image fades in with spring pop
-  setTimeout(() => center.classList.add('img-in'), 300);
+  let dismissed = false;
+  function dismissLoader() {
+    if (dismissed) return;
+    dismissed = true;
+    loader.classList.add('lb-exit');
+    setTimeout(() => {
+      try { loader.remove(); } catch (e) {}
+      document.body.classList.add('page-loaded');
+    }, 280);
+  }
 
-  // Phase 2: Ring lights up clockwise from 12 o’clock
-  setTimeout(() => center.classList.add('ring-in'), 700);
+  // Instant skip on interaction
+  loader.addEventListener('click', dismissLoader);
+  document.addEventListener('keydown', dismissLoader, { once: true });
+  document.addEventListener('touchstart', dismissLoader, { once: true, passive: true });
 
-  // Phase 3: Brief swell then collapse to nothing
-  setTimeout(() => center.classList.add('shrink-out'), 2300);
-
-  // Phase 4: Overlay dissolves
-  setTimeout(() => loader.classList.add('lb-exit'), 2550);
-
-  // Phase 5: Remove from DOM once fully invisible
-  setTimeout(() => {
-    loader.remove();
-    document.body.classList.add('page-loaded');
-  }, 3500);
+  // Swift automated timeline
+  setTimeout(() => center.classList.add('img-in'), 120);
+  setTimeout(() => center.classList.add('ring-in'), 280);
+  setTimeout(() => center.classList.add('shrink-out'), 720);
+  setTimeout(dismissLoader, 920);
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  /* ── 1. CUSTOM CURSOR ─────────────────────────────────────── */
+  /* ── 1. CUSTOM CURSOR (DESKTOP ONLY) ────────────────────────── */
   const cursorDot  = document.getElementById('cursor-dot');
   const cursorRing = document.getElementById('cursor-ring');
   const spotlight  = document.getElementById('cursor-spotlight');
+
+  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(hover: none)').matches;
 
   let mouseX = window.innerWidth / 2;
   let mouseY = window.innerHeight / 2;
@@ -51,37 +50,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const lerpFactor = 0.14;
 
-  document.addEventListener('mousemove', (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-  });
+  if (!isTouch) {
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
 
-  function animateCursor() {
-    if (cursorDot) {
-      cursorDot.style.left = mouseX + 'px';
-      cursorDot.style.top  = mouseY + 'px';
+    function animateCursor() {
+      if (cursorDot) {
+        cursorDot.style.left = mouseX + 'px';
+        cursorDot.style.top  = mouseY + 'px';
+      }
+      ringX += (mouseX - ringX) * lerpFactor;
+      ringY += (mouseY - ringY) * lerpFactor;
+      if (cursorRing) {
+        cursorRing.style.left = ringX + 'px';
+        cursorRing.style.top  = ringY + 'px';
+      }
+      if (spotlight) {
+        spotlight.style.left = mouseX + 'px';
+        spotlight.style.top  = mouseY + 'px';
+      }
+      requestAnimationFrame(animateCursor);
     }
-    ringX += (mouseX - ringX) * lerpFactor;
-    ringY += (mouseY - ringY) * lerpFactor;
-    if (cursorRing) {
-      cursorRing.style.left = ringX + 'px';
-      cursorRing.style.top  = ringY + 'px';
-    }
-    if (spotlight) {
-      spotlight.style.left = mouseX + 'px';
-      spotlight.style.top  = mouseY + 'px';
-    }
-    requestAnimationFrame(animateCursor);
+    animateCursor();
+
+    const interactiveEls = document.querySelectorAll(
+      'a, button, .btn, .tab-btn, .filter-btn, .glass-card, .tag, .action-link, .action-btn, .contact-info a, .contact-copy-btn'
+    );
+    interactiveEls.forEach(el => {
+      el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
+      el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
+    });
+
+    document.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
+    document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
+    document.addEventListener('mouseleave', () => {
+      if (cursorDot)  cursorDot.style.opacity  = '0';
+      if (cursorRing) cursorRing.style.opacity = '0';
+    });
+    document.addEventListener('mouseenter', () => {
+      if (cursorDot)  cursorDot.style.opacity  = '1';
+      if (cursorRing) cursorRing.style.opacity = '1';
+    });
+  } else {
+    if (cursorDot) cursorDot.style.display = 'none';
+    if (cursorRing) cursorRing.style.display = 'none';
+    if (spotlight) spotlight.style.display = 'none';
   }
-  animateCursor();
-
-  const interactiveEls = document.querySelectorAll(
-    'a, button, .btn, .tab-btn, .filter-btn, .glass-card, .tag, .action-link, .contact-info a'
-  );
-  interactiveEls.forEach(el => {
-    el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
-    el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
-  });
 
   document.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
   document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
@@ -261,7 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     threshold: 0.08
   });
 
-  setTimeout(() => animItems.forEach(item => revealObserver.observe(item)), 2800);
+  setTimeout(() => animItems.forEach(item => revealObserver.observe(item)), 400);
 
 
   /* ── 6. CARD MOUSE-REACTIVE GLOW ────────────────────────────── */
@@ -468,6 +484,62 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && lbOverlay && lbOverlay.classList.contains('open')) {
       closeLightbox();
     }
+  });
+
+
+  /* ── 13. HUD TOAST & 1-CLICK COPY ──────────────────────────── */
+  const hudToast = document.getElementById('hud-toast');
+  let toastTimer = null;
+
+  function showToast(message, icon = 'fa-check-circle') {
+    if (!hudToast) return;
+    clearTimeout(toastTimer);
+    hudToast.innerHTML = `<i class="fas ${icon}" style="color: #00ff9d;"></i> ${message}`;
+    hudToast.classList.add('visible');
+    toastTimer = setTimeout(() => {
+      hudToast.classList.remove('visible');
+    }, 2400);
+  }
+
+  function copyText(text, label) {
+    const successMsg = label || `Copied: ${text}`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg);
+      }).catch(() => {
+        fallbackCopy(text, successMsg);
+      });
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg);
+    } catch (e) {
+      showToast('Could not copy', 'fa-times-circle');
+    }
+    document.body.removeChild(ta);
+  }
+
+  document.querySelectorAll('.contact-copy-btn, .contact-copy-link').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const text = btn.getAttribute('data-copy');
+      if (text) {
+        if (btn.classList.contains('contact-copy-btn')) {
+          e.preventDefault();
+        }
+        copyText(text, `Copied to clipboard: ${text}`);
+      }
+    });
   });
 
 });

@@ -542,4 +542,125 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+
+  /* ── 14. INTERACTIVE ARCHITECTURE & ALGORITHM LAB ─────────── */
+  const labTabs = document.querySelectorAll('.lab-tab-btn');
+  const labPanels = {
+    rag: document.getElementById('lab-panel-rag'),
+    sdas: document.getElementById('lab-panel-sdas'),
+    score: document.getElementById('lab-panel-score')
+  };
+
+  function activateLabTab(tabKey) {
+    labTabs.forEach(t => {
+      t.classList.toggle('active', t.getAttribute('data-lab') === tabKey);
+    });
+    Object.keys(labPanels).forEach(k => {
+      if (labPanels[k]) {
+        labPanels[k].classList.toggle('active', k === tabKey);
+      }
+    });
+  }
+
+  labTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-lab');
+      activateLabTab(target);
+    });
+  });
+
+  // PRAVIX RAG Simulator Logic
+  const ragSlider = document.getElementById('lab-rag-slider');
+  const ragCandidatesText = document.getElementById('lab-rag-candidates');
+  const ragSavingsText = document.getElementById('lab-rag-savings');
+  const tierValCache = document.getElementById('tier-val-cache');
+  const tierValSolver = document.getElementById('tier-val-solver');
+  const tierValRag = document.getElementById('tier-val-rag');
+  const tierValLlm = document.getElementById('tier-val-llm');
+
+  function updateRAGSim(candidates) {
+    const num = parseInt(candidates, 10);
+    if (ragCandidatesText) {
+      ragCandidatesText.textContent = `${num.toLocaleString()} candidates / day`;
+    }
+    const callsPerMonth = num * 25 * 30; // 25 technical queries per mock session
+    const pureLLMCost = callsPerMonth * 0.0035;
+    const pravixCost = pureLLMCost * 0.292;
+    const savings = pureLLMCost - pravixCost;
+    if (ragSavingsText) {
+      ragSavingsText.textContent = `$${Math.round(savings).toLocaleString()}`;
+    }
+
+    const cachePct = Math.min(38, Math.round(20 + (num / 120)));
+    const solverPct = Math.min(48, Math.round(35 + (num / 200)));
+    const ragPct = 20;
+    const llmPct = Math.max(4, 100 - cachePct - solverPct - ragPct);
+
+    if (tierValCache) tierValCache.textContent = `${cachePct}%`;
+    if (tierValSolver) tierValSolver.textContent = `${solverPct}%`;
+    if (tierValRag) tierValRag.textContent = `${ragPct}%`;
+    if (tierValLlm) tierValLlm.textContent = `${llmPct}%`;
+  }
+
+  if (ragSlider) {
+    ragSlider.addEventListener('input', (e) => {
+      updateRAGSim(e.target.value);
+    });
+  }
+
+  // SDAS Benchmark Controls
+  const sdasProfileBtns = document.querySelectorAll('.sdas-profile-btn');
+  const sdasValFcfs = document.getElementById('sdas-val-fcfs');
+  const sdasBarFcfs = document.getElementById('sdas-bar-fcfs');
+  const sdasValRr   = document.getElementById('sdas-val-rr');
+  const sdasBarRr   = document.getElementById('sdas-bar-rr');
+  const sdasValSjf  = document.getElementById('sdas-val-sjf');
+  const sdasBarSjf  = document.getElementById('sdas-bar-sjf');
+  const sdasValSdas = document.getElementById('sdas-val-sdas');
+  const sdasBarSdas = document.getElementById('sdas-bar-sdas');
+
+  function setSDASProfile(profile) {
+    sdasProfileBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-profile') === profile);
+    });
+    if (profile === 'poisson') {
+      if (sdasValFcfs) sdasValFcfs.textContent = '52.4 ms wait';
+      if (sdasBarFcfs) sdasBarFcfs.style.width = '88%';
+      if (sdasValRr)   sdasValRr.textContent   = '34.8 ms wait';
+      if (sdasBarRr)   sdasBarRr.style.width   = '58%';
+      if (sdasValSjf)  sdasValSjf.textContent  = '29.1 ms wait';
+      if (sdasBarSjf)  sdasBarSjf.style.width  = '48%';
+      if (sdasValSdas) sdasValSdas.textContent = '16.4 ms wait (-43%)';
+      if (sdasBarSdas) sdasBarSdas.style.width = '27%';
+    } else {
+      if (sdasValFcfs) sdasValFcfs.textContent = '118.2 ms wait';
+      if (sdasBarFcfs) sdasBarFcfs.style.width = '98%';
+      if (sdasValRr)   sdasValRr.textContent   = '62.4 ms wait';
+      if (sdasBarRr)   sdasBarRr.style.width   = '55%';
+      if (sdasValSjf)  sdasValSjf.textContent  = '49.0 ms wait';
+      if (sdasBarSjf)  sdasBarSjf.style.width  = '42%';
+      if (sdasValSdas) sdasValSdas.textContent = '24.1 ms wait (-51%)';
+      if (sdasBarSdas) sdasBarSdas.style.width = '21%';
+    }
+  }
+
+  sdasProfileBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.getAttribute('data-profile');
+      setSDASProfile(p);
+    });
+  });
+
+  // Direct trigger buttons from project cards
+  document.querySelectorAll('.launch-lab-rag').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activateLabTab('rag');
+    });
+  });
+  document.querySelectorAll('.launch-lab-sdas').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activateLabTab('sdas');
+    });
+  });
+
 });

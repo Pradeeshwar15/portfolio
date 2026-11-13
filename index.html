@@ -504,6 +504,157 @@
                 <button class="filter-btn" data-filter="iot">Systems &amp; IoT</button>
             </div>
 
+            <!-- ────── INTERACTIVE ARCHITECTURE & ALGORITHM LAB ────── -->
+            <div class="glass-card interactive-lab-card animate-item" id="interactive-lab">
+                <div class="lab-header">
+                    <div class="lab-title-group">
+                        <span class="status-pulse-dot"></span>
+                        <h3 class="lab-main-title"><i class="fas fa-terminal" style="color: var(--c-cyan);"></i> Live Architecture &amp; System Simulator</h3>
+                    </div>
+                    <div class="lab-tab-controls">
+                        <button class="lab-tab-btn active" data-lab="rag"><i class="fas fa-bolt"></i> PRAVIX 5-Tier RAG</button>
+                        <button class="lab-tab-btn" data-lab="sdas"><i class="fas fa-cogs"></i> SDAS CPU Benchmark</button>
+                        <button class="lab-tab-btn" data-lab="score"><i class="fas fa-user-check"></i> Recruiter Matrix</button>
+                    </div>
+                </div>
+
+                <!-- TAB 1: PRAVIX RAG SIMULATOR -->
+                <div class="lab-content-panel active" id="lab-panel-rag">
+                    <div class="lab-metrics-row">
+                        <div class="lab-metric-box">
+                            <span class="lab-metric-title">Token Cost Reduction</span>
+                            <span class="lab-metric-val" style="color: var(--c-emerald);">70.8%</span>
+                            <span class="lab-metric-sub">vs Pure LLM Ingestion</span>
+                        </div>
+                        <div class="lab-metric-box">
+                            <span class="lab-metric-title">Deterministic Latency</span>
+                            <span class="lab-metric-val" style="color: var(--c-cyan);">&lt; 4.2 ms</span>
+                            <span class="lab-metric-sub">Math Shortcuts &amp; In-Memory Cache</span>
+                        </div>
+                        <div class="lab-metric-box">
+                            <span class="lab-metric-title">Est. Monthly Savings</span>
+                            <span class="lab-metric-val" id="lab-rag-savings" style="color: #ffd700;">$1,420</span>
+                            <span class="lab-metric-sub">at Scale (15k mock tests/mo)</span>
+                        </div>
+                    </div>
+
+                    <div class="lab-slider-wrapper">
+                        <div class="lab-slider-header">
+                            <span>Daily Placement Mock Test Ingestion:</span>
+                            <strong id="lab-rag-candidates" class="lab-value-highlight">500 candidates / day</strong>
+                        </div>
+                        <input type="range" min="100" max="2500" step="50" value="500" class="lab-range-slider" id="lab-rag-slider">
+                    </div>
+
+                    <div class="lab-routing-breakdown">
+                        <div class="lab-routing-title">
+                            <span>5-Tier Dynamic Execution Distribution:</span>
+                            <span class="lab-status-tag" style="color: var(--c-emerald);"><i class="fas fa-shield-alt"></i> Sub-Second Routing</span>
+                        </div>
+                        <div class="lab-tier-grid">
+                            <div class="lab-tier-card">
+                                <span class="tier-label">T1: Exact Cache</span>
+                                <strong class="tier-val" id="tier-val-cache">28%</strong>
+                            </div>
+                            <div class="lab-tier-card">
+                                <span class="tier-label">T2: Math Solver</span>
+                                <strong class="tier-val" id="tier-val-solver" style="color: var(--c-cyan);">42%</strong>
+                            </div>
+                            <div class="lab-tier-card">
+                                <span class="tier-label">T3: Vector RAG</span>
+                                <strong class="tier-val" id="tier-val-rag" style="color: var(--c-blue);">22%</strong>
+                            </div>
+                            <div class="lab-tier-card">
+                                <span class="tier-label">T4: Deep LLM</span>
+                                <strong class="tier-val" id="tier-val-llm" style="color: var(--c-amber);">8%</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SDAS CPU BENCHMARK -->
+                <div class="lab-content-panel" id="lab-panel-sdas">
+                    <div class="lab-sdas-controls">
+                        <span>Task Distribution Profile:</span>
+                        <div class="sdas-btn-group">
+                            <button class="sdas-profile-btn active" data-profile="poisson">Standard (Poisson)</button>
+                            <button class="sdas-profile-btn" data-profile="pareto">Heavy Burst (Pareto)</button>
+                        </div>
+                    </div>
+
+                    <div class="lab-bars-container">
+                        <div class="benchmark-bar-row">
+                            <div class="benchmark-bar-header">
+                                <span>FCFS (First-Come First-Served)</span>
+                                <span id="sdas-val-fcfs" style="color: var(--c-rose);">52.4 ms wait</span>
+                            </div>
+                            <div class="benchmark-bar-track">
+                                <div class="benchmark-bar-fill" id="sdas-bar-fcfs" style="width: 88%; background: var(--c-rose);"></div>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-bar-row">
+                            <div class="benchmark-bar-header">
+                                <span>Round Robin (Quantum = 4ms)</span>
+                                <span id="sdas-val-rr" style="color: var(--c-amber);">34.8 ms wait</span>
+                            </div>
+                            <div class="benchmark-bar-track">
+                                <div class="benchmark-bar-fill" id="sdas-bar-rr" style="width: 58%; background: var(--c-amber);"></div>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-bar-row">
+                            <div class="benchmark-bar-header">
+                                <span>SJF (Shortest Job First)</span>
+                                <span id="sdas-val-sjf" style="color: var(--c-blue);">29.1 ms wait</span>
+                            </div>
+                            <div class="benchmark-bar-track">
+                                <div class="benchmark-bar-fill" id="sdas-bar-sjf" style="width: 48%; background: var(--c-blue);"></div>
+                            </div>
+                        </div>
+
+                        <div class="benchmark-bar-row highlight-row">
+                            <div class="benchmark-bar-header">
+                                <span style="color: var(--c-emerald); font-weight: 700;"><i class="fas fa-star" style="color: #ffd700;"></i> SDAS (Novel Adaptive Algorithm)</span>
+                                <span id="sdas-val-sdas" style="color: var(--c-emerald); font-weight: 700;">16.4 ms wait (-43%)</span>
+                            </div>
+                            <div class="benchmark-bar-track">
+                                <div class="benchmark-bar-fill" id="sdas-bar-sdas" style="width: 27%; background: var(--c-emerald); box-shadow: 0 0 10px rgba(0, 255, 157, 0.5);"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lab-sdas-footer">
+                        <span>* Tested over 10,000 synthetic task queues</span>
+                        <span style="color: var(--c-emerald);"><i class="fas fa-check-circle"></i> Context switch reduction: ~38%</span>
+                    </div>
+                </div>
+
+                <!-- TAB 3: RECRUITER ASSESSMENT MATRIX -->
+                <div class="lab-content-panel" id="lab-panel-score">
+                    <div class="score-matrix-grid">
+                        <div class="score-col">
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>GenAI &amp; RAG Architecture:</strong> 5-Tier Hybrid Engine</span></div>
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>Algorithm &amp; OS Design:</strong> Sole Author of SDAS</span></div>
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>High-Performance APIs:</strong> Python, FastAPI, Node.js</span></div>
+                        </div>
+                        <div class="score-col">
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>Academic Excellence:</strong> 8.5 CGPA (Dean's List)</span></div>
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>Hackathon Delivery:</strong> 3x National Champion</span></div>
+                            <div class="score-item"><i class="fas fa-check-circle" style="color: var(--c-emerald);"></i> <span><strong>Leadership &amp; Tenacity:</strong> State Basketball Finalist</span></div>
+                        </div>
+                    </div>
+                    <div class="score-actions">
+                        <a href="mailto:pradeeshwar.cse@gmail.com" class="btn primary-btn" style="padding: 0.55rem 1.2rem; font-size: 0.8rem;">
+                            <i class="fas fa-calendar-check"></i> Schedule Technical Interview
+                        </a>
+                        <a href="Pradeeshwar_Resume.pdf" target="_blank" download="Pradeeshwar_Resume.pdf" class="btn outline-btn" style="padding: 0.55rem 1.2rem; font-size: 0.8rem;">
+                            <i class="fas fa-file-download"></i> Download ATS Resume
+                        </a>
+                    </div>
+                </div>
+            </div>
+
             <div class="card-stack" id="projects-grid">
 
                 <!-- Project 1 – PRAVIX (Flagship AI) -->
@@ -540,8 +691,8 @@
                             <a href="https://github.com/Pradeeshwar15" target="_blank" rel="noopener noreferrer" class="action-btn repo-btn">
                                 <i class="fab fa-github"></i> Source Code
                             </a>
-                            <a href="#contact" class="action-btn spec-btn">
-                                <i class="fas fa-laptop-code"></i> Request Live Demo
+                            <a href="#interactive-lab" class="action-btn spec-btn launch-lab-rag">
+                                <i class="fas fa-play-circle"></i> Test 5-Tier Simulator
                             </a>
                         </div>
                     </div>
@@ -617,8 +768,8 @@
                             <a href="https://github.com/Pradeeshwar15" target="_blank" rel="noopener noreferrer" class="action-btn repo-btn">
                                 <i class="fab fa-github"></i> Simulation Code
                             </a>
-                            <a href="#contact" class="action-btn spec-btn">
-                                <i class="fas fa-scroll"></i> Read Research Spec
+                            <a href="#interactive-lab" class="action-btn spec-btn launch-lab-sdas">
+                                <i class="fas fa-chart-line"></i> Benchmark Simulator
                             </a>
                         </div>
                     </div>

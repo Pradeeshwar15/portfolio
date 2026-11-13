@@ -252,7 +252,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* ── 5. SCROLL REVEAL ANIMATIONS ────────────────────────────── */
-  const animItems = document.querySelectorAll('.animate-item');
+  const animItems = document.querySelectorAll('.animate-item:not(#projects-grid .project-card)');
 
   animItems.forEach(item => {
     item.style.opacity   = '0';
@@ -397,11 +397,16 @@ document.addEventListener('DOMContentLoaded', () => {
         wrapper.style.minHeight = 'auto';
         wrapper.style.height = 'auto';
       }
+      if (sticky) {
+        sticky.classList.remove('is-pinned', 'is-scrolled-past');
+        sticky.style.position = 'relative';
+        sticky.style.top = '0';
+      }
       if (track) track.style.transform = '';
       return;
     }
 
-    // Each project card takes 85vh of vertical scroll travel + 1 viewport buffer
+    // Each project card takes ~85vh of scroll travel + 1 viewport buffer
     const scrollPerCard = window.innerHeight * 0.85;
     const totalHeight = Math.max(1, count - 1) * scrollPerCard + window.innerHeight;
     wrapper.style.minHeight = `${totalHeight}px`;
@@ -414,6 +419,21 @@ document.addEventListener('DOMContentLoaded', () => {
       return visibleCards[0] ? visibleCards[0].offsetWidth + 40 : 1020;
     }
     return visibleCards[1].offsetLeft - visibleCards[0].offsetLeft;
+  }
+
+  function updateActiveCard(activeIdx, visibleCards) {
+    const count = visibleCards.length;
+    if (currentNumEl) {
+      const displayIdx = Math.min(count, Math.max(1, activeIdx + 1));
+      currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
+    }
+    visibleCards.forEach((card, idx) => {
+      if (idx === activeIdx) {
+        card.classList.add('is-active-project');
+      } else {
+        card.classList.remove('is-active-project');
+      }
+    });
   }
 
   let ticking = false;
@@ -435,10 +455,7 @@ document.addEventListener('DOMContentLoaded', () => {
           activeIdx = idx;
         }
       });
-      if (currentNumEl) {
-        const displayIdx = Math.min(count, activeIdx + 1);
-        currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
-      }
+      updateActiveCard(activeIdx, visibleCards);
       if (progressFill) {
         progressFill.style.width = `${Math.min(100, Math.max(10, pct * 100))}%`;
       }
@@ -448,39 +465,61 @@ document.addEventListener('DOMContentLoaded', () => {
     // Desktop Pinned Scroll
     if (!wrapper || !sticky) return;
     const wrapperRect = wrapper.getBoundingClientRect();
-    const stickyTop = 4.2 * 16; // 4.2rem navbar offset
-    const scrolledDistance = stickyTop - wrapperRect.top;
+    const stickyTop = 4.2 * 16; // 4.2rem navbar offset (~67px)
     const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
+    const scrolledDistance = stickyTop - wrapperRect.top;
 
-    let progress = 0;
-    if (scrollableDistance > 0) {
-      progress = Math.min(1, Math.max(0, scrolledDistance / scrollableDistance));
-    }
+    if (scrolledDistance < 0) {
+      // 1. BEFORE REACHING PINNED SECTION: sits at top of wrapper
+      sticky.classList.remove('is-pinned', 'is-scrolled-past');
+      sticky.style.position = 'relative';
+      sticky.style.top = '0';
+      sticky.style.left = '0';
+      sticky.style.width = '100vw';
+      track.style.transform = 'translateX(0px)';
+      updateActiveCard(0, visibleCards);
+      if (progressFill) progressFill.style.width = `${(1 / count) * 100}%`;
+    } else if (scrolledDistance <= scrollableDistance) {
+      // 2. ACTIVE PINNED STATE: PHYSICALLY LOCKED TO VIEWPORT (NO VERTICAL SCROLL)
+      sticky.classList.add('is-pinned');
+      sticky.classList.remove('is-scrolled-past');
+      sticky.style.position = 'fixed';
+      sticky.style.top = `${stickyTop}px`;
+      sticky.style.left = '0';
+      sticky.style.width = '100vw';
+      sticky.style.zIndex = '60';
 
-    const step = getCardStep();
-    const maxScrollX = Math.max(0, (count - 1) * step);
-    const currentTranslateX = progress * maxScrollX;
-    track.style.transform = `translateX(-${currentTranslateX}px)`;
+      const progress = scrollableDistance > 0 ? (scrolledDistance / scrollableDistance) : 0;
+      const step = getCardStep();
+      const maxScrollX = Math.max(0, (count - 1) * step);
+      const currentTranslateX = progress * maxScrollX;
+      track.style.transform = `translateX(-${currentTranslateX}px)`;
 
-    // Active Card Index: 0 to count - 1
-    const activeIdx = Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))));
-    if (currentNumEl) {
-      const displayIdx = activeIdx + 1;
-      currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
-    }
+      const activeIdx = Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))));
+      updateActiveCard(activeIdx, visibleCards);
 
-    if (progressFill) {
-      progressFill.style.width = `${Math.min(100, Math.max(8, progress * 100))}%`;
-    }
-
-    // Visual Spotlight on Active Card
-    visibleCards.forEach((card, idx) => {
-      if (idx === activeIdx) {
-        card.classList.add('is-active-project');
-      } else {
-        card.classList.remove('is-active-project');
+      if (progressFill) {
+        progressFill.style.width = `${Math.min(100, Math.max(8, progress * 100))}%`;
       }
-    });
+    } else {
+      // 3. FINISHED ALL 9 PROJECTS: ANCHORED AT BOTTOM OF WRAPPER, VERTICAL SCROLL RESUMES
+      sticky.classList.remove('is-pinned');
+      sticky.classList.add('is-scrolled-past');
+      sticky.style.position = 'absolute';
+      sticky.style.top = `${scrollableDistance}px`;
+      sticky.style.left = '0';
+      sticky.style.width = '100vw';
+      sticky.style.zIndex = '60';
+
+      const step = getCardStep();
+      const maxScrollX = Math.max(0, (count - 1) * step);
+      track.style.transform = `translateX(-${maxScrollX}px)`;
+      updateActiveCard(count - 1, visibleCards);
+
+      if (progressFill) {
+        progressFill.style.width = '100%';
+      }
+    }
   }
 
   function onScroll() {
@@ -517,9 +556,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!wrapper) return;
     const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
     const targetProgress = count > 1 ? clampedIdx / (count - 1) : 0;
-    const wrapperTopInDoc = wrapper.getBoundingClientRect().top + window.scrollY;
+    const rect = wrapper.getBoundingClientRect();
+    const wrapperDocTop = rect.top + window.scrollY;
     const stickyTop = 4.2 * 16;
-    const targetScrollY = wrapperTopInDoc - stickyTop + (targetProgress * scrollableDistance);
+    const targetScrollY = wrapperDocTop - stickyTop + (targetProgress * scrollableDistance);
 
     window.scrollTo({
       top: targetScrollY,
@@ -541,6 +581,64 @@ document.addEventListener('DOMContentLoaded', () => {
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
       scrollToIndex(getActiveIndex() + 1);
+    });
+  }
+
+  // Wheel Assist while inside the pinned projects showcase
+  if (sticky) {
+    sticky.addEventListener('wheel', (e) => {
+      if (!isDesktop() || !wrapper) return;
+      const wrapperRect = wrapper.getBoundingClientRect();
+      const stickyTop = 4.2 * 16;
+      const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
+      const scrolledDistance = stickyTop - wrapperRect.top;
+
+      // When pinned or at the boundary:
+      if (scrolledDistance >= -5 && scrolledDistance <= scrollableDistance + 5) {
+        // At the very end scrolling down: let natural page scroll continue down into achievements
+        if (scrolledDistance >= scrollableDistance - 5 && e.deltaY > 0) return;
+        // At the very start scrolling up: let natural page scroll continue up to architecture lab
+        if (scrolledDistance <= 5 && e.deltaY < 0) return;
+
+        // Drive the window scroll smoothly to advance the pinned horizontal track
+        e.preventDefault();
+        window.scrollBy({ top: e.deltaY * 0.9, behavior: 'auto' });
+      }
+    }, { passive: false });
+  }
+
+  // Drag to scroll on desktop
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartScrollY = 0;
+
+  if (track) {
+    track.addEventListener('mousedown', (e) => {
+      if (!isDesktop()) return;
+      if (e.target.closest('a, button, input')) return;
+      isDragging = true;
+      dragStartX = e.pageX;
+      dragStartScrollY = window.scrollY;
+      track.style.cursor = 'grabbing';
+      track.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDragging) {
+        isDragging = false;
+        track.style.cursor = '';
+        track.style.userSelect = '';
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      e.preventDefault();
+      const diffX = e.pageX - dragStartX;
+      window.scrollTo({
+        top: dragStartScrollY - diffX * 1.5,
+        behavior: 'auto'
+      });
     });
   }
 

@@ -900,11 +900,29 @@ body.cursor-click #cursor-ring {
   font-family: var(--font-heading);
 }
 
-/* ── 3D HORIZONTAL PROJECT SHOWCASE ─────────────────────────── */
-.projects-carousel-container {
+/* ── PINNED 3D HORIZONTAL PROJECTS SHOWCASE ───────────────────── */
+.pinned-projects-wrapper {
   position: relative;
-  width: 100%;
-  margin: 0 auto 3rem;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  margin-right: calc(-50vw + 50%);
+  min-height: 850vh;
+  overflow: visible;
+}
+
+.pinned-projects-sticky {
+  position: sticky;
+  top: 4.2rem;
+  height: calc(100vh - 4.5rem);
+  width: 100vw;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .projects-carousel-hud {
@@ -912,14 +930,18 @@ body.cursor-click #cursor-ring {
   justify-content: space-between;
   align-items: center;
   gap: 1.25rem;
-  padding: 0.75rem 1.25rem;
-  margin-bottom: 1.25rem;
-  background: rgba(3, 7, 20, 0.75);
-  border: 1px solid rgba(0, 243, 255, 0.22);
+  padding: 0.65rem 1.25rem;
+  margin-bottom: 0.85rem;
+  background: rgba(3, 7, 20, 0.88);
+  border: 1px solid rgba(0, 243, 255, 0.28);
   border-radius: var(--radius-sm);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  max-width: min(980px, 86vw);
+  width: min(980px, 86vw);
+  z-index: 5;
+  box-sizing: border-box;
 }
 
 .carousel-hud-left {
@@ -929,14 +951,15 @@ body.cursor-click #cursor-ring {
 }
 
 .carousel-counter {
-  font-size: 1.05rem;
-  font-weight: 700;
+  font-size: 1.15rem;
+  font-weight: 800;
   color: #fff;
   letter-spacing: 0.08em;
+  font-family: var(--font-heading);
 }
 .current-slide {
   color: var(--c-cyan);
-  text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+  text-shadow: 0 0 12px rgba(0, 243, 255, 0.7);
 }
 .total-slides {
   color: var(--text-muted);
@@ -953,12 +976,12 @@ body.cursor-click #cursor-ring {
 }
 .carousel-scroll-hint i {
   color: var(--c-cyan);
-  animation: bounceHorizontal 1.8s infinite ease-in-out;
+  animation: bounceVertical 1.6s infinite ease-in-out;
 }
 
-@keyframes bounceHorizontal {
-  0%, 100% { transform: translateX(0); }
-  50% { transform: translateX(5px); }
+@keyframes bounceVertical {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
 }
 
 .carousel-progress-rail {
@@ -976,7 +999,7 @@ body.cursor-click #cursor-ring {
   background: linear-gradient(90deg, var(--c-cyan), var(--c-blue));
   box-shadow: 0 0 12px var(--c-cyan);
   border-radius: var(--radius-pill);
-  transition: width 0.25s ease;
+  transition: width 0.15s ease;
 }
 
 .carousel-hud-arrows {
@@ -1008,86 +1031,178 @@ body.cursor-click #cursor-ring {
   transform: scale(0.96);
 }
 
-/* 3D Perspective Stage & Horizontal Track */
+/* 3D Stage & Horizontal Sliding Track */
 .projects-3d-stage {
   perspective: 1600px;
   perspective-origin: center center;
-  width: 100%;
-  position: relative;
+  width: 100vw;
+  display: flex;
+  align-items: center;
   overflow: visible;
+  position: relative;
+  z-index: 2;
 }
 
 .projects-horizontal-track {
   display: flex;
   flex-direction: row;
-  gap: 1.75rem;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  padding: 1.25rem 0.5rem 2.25rem;
+  gap: 2.5rem;
+  will-change: transform;
+  transition: transform 0.08s ease-out;
+  padding: 0.5rem calc((100vw - min(980px, 86vw)) / 2) 1.25rem;
   margin: 0;
+  width: max-content;
+}
+
+/* ── 2-COLUMN FULLY VISIBLE PROJECT CARDS ─────────────────────── */
+.projects-horizontal-track .project-card {
+  padding: 0 !important;
+  display: grid;
+  grid-template-columns: 44% 56%;
+  width: min(980px, 86vw);
+  max-width: 980px;
+  height: min(510px, calc(100vh - 180px));
+  max-height: 510px;
+  flex: 0 0 min(980px, 86vw);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: rgba(4, 10, 26, 0.94);
+  border: 1px solid rgba(0, 243, 255, 0.22);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), 0 0 1px rgba(0, 243, 255, 0.2) inset;
+  transform-style: preserve-3d;
+  opacity: 0.45;
+  transform: scale(0.93) translateZ(-30px);
+  filter: brightness(0.75);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease, filter 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  will-change: transform, opacity, filter;
+  box-sizing: border-box;
+}
+
+.projects-horizontal-track .project-card.is-active-project {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  filter: brightness(1);
+  border-color: rgba(0, 243, 255, 0.75);
+  box-shadow:
+    0 25px 70px rgba(0, 0, 0, 0.92),
+    0 0 35px rgba(0, 243, 255, 0.38),
+    inset 0 0 15px rgba(0, 243, 255, 0.12);
+}
+
+.projects-horizontal-track .project-card:hover {
+  border-color: rgba(0, 243, 255, 0.9);
+  box-shadow:
+    0 28px 75px rgba(0, 0, 0, 0.95),
+    0 0 45px rgba(0, 243, 255, 0.5),
+    inset 0 0 20px rgba(0, 243, 255, 0.15);
+}
+
+/* Left Column: Image Banner */
+.projects-horizontal-track .project-banner {
+  height: 100%;
+  width: 100%;
+  border-right: 1px solid rgba(0, 243, 255, 0.18);
+  border-bottom: none;
+  position: relative;
+  overflow: hidden;
+  background: #020409;
+}
+.projects-horizontal-track .dummy-img-wide {
+  height: 100%;
+  width: 100%;
+  max-height: 100%;
+  min-height: 100%;
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+.projects-horizontal-track .dummy-img-wide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.5s ease;
+}
+.projects-horizontal-track .project-card:hover .dummy-img-wide img {
+  transform: scale(1.05);
+}
+
+/* Right Column: Project Details */
+.projects-horizontal-track .project-body {
+  padding: 1.4rem 1.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow-y: auto;
   scrollbar-width: none;
-  -ms-overflow-style: none;
-  cursor: grab;
+  height: 100%;
+  box-sizing: border-box;
 }
-.projects-horizontal-track.grabbing {
-  cursor: grabbing;
-  scroll-snap-type: none;
-  user-select: none;
-}
-.projects-horizontal-track::-webkit-scrollbar {
+.projects-horizontal-track .project-body::-webkit-scrollbar {
   display: none;
 }
 
-/* ── PROJECT CARDS (3D HORIZONTAL ARCHITECTURE) ──────────────── */
-.project-card {
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-md);
+.projects-horizontal-track .card-top h3 {
+  font-size: 1.35rem;
+  font-family: var(--font-heading);
+  letter-spacing: 0.04em;
+  color: #ffffff;
+  margin-bottom: 0.2rem;
+}
+
+.projects-horizontal-track .project-body p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin: 0.4rem 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.3s ease;
-  flex: 0 0 460px;
-  max-width: 460px;
-  scroll-snap-align: center;
-  transform-style: preserve-3d;
-  background: rgba(4, 10, 26, 0.85);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.75), 0 0 1px rgba(0, 243, 255, 0.2) inset;
-  will-change: transform;
 }
 
-.project-card:hover {
-  border-color: rgba(0, 243, 255, 0.65);
-  box-shadow:
-    0 25px 65px rgba(0, 0, 0, 0.9),
-    0 0 35px rgba(0, 243, 255, 0.35),
-    inset 0 0 15px rgba(0, 243, 255, 0.1);
-}
-
-.project-banner {
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-  transform: translateZ(10px);
-  transition: transform 0.4s ease;
-}
-
-.project-body {
-  transform: translateZ(16px);
+.projects-horizontal-track .project-metrics {
+  margin: 0.45rem 0;
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  justify-content: space-between;
-  padding: 1.5rem 1.75rem;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.projects-horizontal-track .tags {
+  margin-top: 0.4rem;
+  gap: 0.4rem;
+}
+
+.projects-horizontal-track .project-actions {
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(0, 243, 255, 0.12);
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {
+  .pinned-projects-wrapper {
+    min-height: auto !important;
+    height: auto !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .pinned-projects-sticky {
+    position: relative !important;
+    top: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
   .projects-carousel-hud {
     flex-wrap: wrap;
+    width: 100% !important;
+    max-width: 100% !important;
   }
   .carousel-scroll-hint {
     display: none;
@@ -1097,14 +1212,38 @@ body.cursor-click #cursor-ring {
     max-width: 100%;
     width: 100%;
   }
-  .project-card {
-    flex: 0 0 85vw !important;
-    max-width: 85vw !important;
+  .projects-3d-stage {
+    width: 100% !important;
   }
-}
-  width: 100%;
-  background: radial-gradient(circle at center, #071536 0%, #020409 100%);
-  border-bottom: 1px solid rgba(0, 243, 255, 0.18);
+  .projects-horizontal-track {
+    overflow-x: auto !important;
+    scroll-snap-type: x mandatory !important;
+    transform: none !important;
+    padding: 1rem 0 2rem !important;
+    width: 100% !important;
+    scrollbar-width: none;
+    gap: 1.5rem !important;
+  }
+  .projects-horizontal-track::-webkit-scrollbar {
+    display: none;
+  }
+  .projects-horizontal-track .project-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 86vw !important;
+    flex: 0 0 86vw !important;
+    height: auto !important;
+    max-height: none !important;
+    scroll-snap-align: center !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .projects-horizontal-track .project-banner {
+    height: 180px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(0, 243, 255, 0.2) !important;
+  }
 }
 
 .dummy-img-wide {

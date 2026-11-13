@@ -364,11 +364,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  /* ── 10. 3D HORIZONTAL CAROUSEL & PROJECT FILTERS ─────────────── */
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('#projects-grid .project-card');
+  /* ── 10. PINNED 3D PROJECT SHOWCASE & FILTERS ─────────────────── */
+  const wrapper = document.getElementById('pinned-projects-wrapper');
+  const sticky = document.getElementById('pinned-projects-sticky');
   const track = document.getElementById('projects-grid');
   const stage = document.getElementById('projects-3d-stage');
+  const filterBtns = document.querySelectorAll('.filter-btn');
+  const projectCards = document.querySelectorAll('#projects-grid .project-card');
   const prevBtn = document.getElementById('proj-prev-btn');
   const nextBtn = document.getElementById('proj-next-btn');
   const currentNumEl = document.getElementById('proj-current-num');
@@ -379,100 +381,206 @@ document.addEventListener('DOMContentLoaded', () => {
     return Array.from(projectCards).filter(c => c.style.display !== 'none');
   }
 
-  function updateCarouselState() {
-    if (!track) return;
+  function isDesktop() {
+    return window.innerWidth > 768;
+  }
+
+  function updateWrapperHeight() {
     const visibleCards = getVisibleCards();
-    const total = visibleCards.length;
+    const count = visibleCards.length;
     if (totalNumEl) {
-      totalNumEl.textContent = total < 10 ? `0${total}` : `${total}`;
+      totalNumEl.textContent = count < 10 ? `0${count}` : `${count}`;
     }
 
-    const scrollLeft = track.scrollLeft;
-    let activeIdx = 0;
-    visibleCards.forEach((card, idx) => {
-      const cardLeft = card.offsetLeft - track.offsetLeft;
-      if (scrollLeft >= cardLeft - 180) {
-        activeIdx = idx;
+    if (!isDesktop() || !wrapper) {
+      if (wrapper) {
+        wrapper.style.minHeight = 'auto';
+        wrapper.style.height = 'auto';
       }
-    });
+      if (track) track.style.transform = '';
+      return;
+    }
 
+    // Each project card takes 85vh of vertical scroll travel + 1 viewport buffer
+    const scrollPerCard = window.innerHeight * 0.85;
+    const totalHeight = Math.max(1, count - 1) * scrollPerCard + window.innerHeight;
+    wrapper.style.minHeight = `${totalHeight}px`;
+    wrapper.style.height = `${totalHeight}px`;
+  }
+
+  function getCardStep() {
+    const visibleCards = getVisibleCards();
+    if (visibleCards.length < 2) {
+      return visibleCards[0] ? visibleCards[0].offsetWidth + 40 : 1020;
+    }
+    return visibleCards[1].offsetLeft - visibleCards[0].offsetLeft;
+  }
+
+  let ticking = false;
+
+  function updateShowcase() {
+    if (!track) return;
+    const visibleCards = getVisibleCards();
+    const count = visibleCards.length;
+    if (count === 0) return;
+
+    if (!isDesktop()) {
+      // Mobile native horizontal scroll tracking
+      const scrollLeft = track.scrollLeft;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const pct = maxScroll > 0 ? (scrollLeft / maxScroll) : 0;
+      let activeIdx = 0;
+      visibleCards.forEach((card, idx) => {
+        if (scrollLeft >= card.offsetLeft - 140) {
+          activeIdx = idx;
+        }
+      });
+      if (currentNumEl) {
+        const displayIdx = Math.min(count, activeIdx + 1);
+        currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
+      }
+      if (progressFill) {
+        progressFill.style.width = `${Math.min(100, Math.max(10, pct * 100))}%`;
+      }
+      return;
+    }
+
+    // Desktop Pinned Scroll
+    if (!wrapper || !sticky) return;
+    const wrapperRect = wrapper.getBoundingClientRect();
+    const stickyTop = 4.2 * 16; // 4.2rem navbar offset
+    const scrolledDistance = stickyTop - wrapperRect.top;
+    const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
+
+    let progress = 0;
+    if (scrollableDistance > 0) {
+      progress = Math.min(1, Math.max(0, scrolledDistance / scrollableDistance));
+    }
+
+    const step = getCardStep();
+    const maxScrollX = Math.max(0, (count - 1) * step);
+    const currentTranslateX = progress * maxScrollX;
+    track.style.transform = `translateX(-${currentTranslateX}px)`;
+
+    // Active Card Index: 0 to count - 1
+    const activeIdx = Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))));
     if (currentNumEl) {
-      const displayIdx = Math.min(total, activeIdx + 1);
+      const displayIdx = activeIdx + 1;
       currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
     }
 
     if (progressFill) {
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      const pct = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
-      progressFill.style.width = `${Math.min(100, Math.max(10, pct))}%`;
-    }
-  }
-
-  if (track) {
-    track.addEventListener('scroll', updateCarouselState, { passive: true });
-
-    // Arrow navigation
-    const getScrollStep = () => {
-      const firstCard = getVisibleCards()[0];
-      return firstCard ? firstCard.offsetWidth + 28 : 480;
-    };
-
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        track.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
-      });
+      progressFill.style.width = `${Math.min(100, Math.max(8, progress * 100))}%`;
     }
 
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        track.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
-      });
-    }
-
-    // Drag to scroll
-    let isDown = false;
-    let startX = 0;
-    let scrollStart = 0;
-
-    track.addEventListener('mousedown', (e) => {
-      if (e.target.closest('a, button, input')) return;
-      isDown = true;
-      track.classList.add('grabbing');
-      startX = e.pageX - track.offsetLeft;
-      scrollStart = track.scrollLeft;
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (isDown) {
-        isDown = false;
-        track.classList.remove('grabbing');
+    // Visual Spotlight on Active Card
+    visibleCards.forEach((card, idx) => {
+      if (idx === activeIdx) {
+        card.classList.add('is-active-project');
+      } else {
+        card.classList.remove('is-active-project');
       }
     });
+  }
 
-    track.addEventListener('mousemove', (e) => {
-      if (!isDown) return;
-      e.preventDefault();
-      const x = e.pageX - track.offsetLeft;
-      const walk = (x - startX) * 1.6;
-      track.scrollLeft = scrollStart - walk;
-    });
-
-    // Gentle wheel assist
-    if (stage) {
-      stage.addEventListener('wheel', (e) => {
-        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 10) {
-          const atStart = track.scrollLeft <= 5 && e.deltaY < 0;
-          const atEnd = track.scrollLeft >= (track.scrollWidth - track.clientWidth - 5) && e.deltaY > 0;
-          if (!atStart && !atEnd) {
-            e.preventDefault();
-            track.scrollBy({ left: e.deltaY * 0.9, behavior: 'auto' });
-          }
-        }
-      }, { passive: false });
+  function onScroll() {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        updateShowcase();
+        ticking = false;
+      });
+      ticking = true;
     }
   }
 
-  // Filter buttons logic
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', () => {
+    updateWrapperHeight();
+    updateShowcase();
+  });
+
+  // Direct Arrow Navigation (smooth window scroll or mobile track scroll)
+  function scrollToIndex(targetIdx) {
+    const visibleCards = getVisibleCards();
+    const count = visibleCards.length;
+    if (count === 0) return;
+    const clampedIdx = Math.max(0, Math.min(count - 1, targetIdx));
+
+    if (!isDesktop()) {
+      const targetCard = visibleCards[clampedIdx];
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+      return;
+    }
+
+    if (!wrapper) return;
+    const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
+    const targetProgress = count > 1 ? clampedIdx / (count - 1) : 0;
+    const wrapperTopInDoc = wrapper.getBoundingClientRect().top + window.scrollY;
+    const stickyTop = 4.2 * 16;
+    const targetScrollY = wrapperTopInDoc - stickyTop + (targetProgress * scrollableDistance);
+
+    window.scrollTo({
+      top: targetScrollY,
+      behavior: 'smooth'
+    });
+  }
+
+  function getActiveIndex() {
+    const text = currentNumEl ? currentNumEl.textContent : '1';
+    return Math.max(0, parseInt(text, 10) - 1);
+  }
+
+  if (prevBtn) {
+    prevBtn.addEventListener('click', () => {
+      scrollToIndex(getActiveIndex() - 1);
+    });
+  }
+
+  if (nextBtn) {
+    nextBtn.addEventListener('click', () => {
+      scrollToIndex(getActiveIndex() + 1);
+    });
+  }
+
+  // Keyboard navigation when projects are in view
+  window.addEventListener('keydown', (e) => {
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    const isInView = rect.top <= window.innerHeight && rect.bottom >= 0;
+    if (!isInView) return;
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      if (rect.top <= 100 && rect.bottom >= window.innerHeight) {
+        const cur = getActiveIndex();
+        const total = getVisibleCards().length;
+        if (cur < total - 1) {
+          e.preventDefault();
+          scrollToIndex(cur + 1);
+        }
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      if (rect.top <= 100 && rect.bottom >= window.innerHeight) {
+        const cur = getActiveIndex();
+        if (cur > 0) {
+          e.preventDefault();
+          scrollToIndex(cur - 1);
+        }
+      }
+    }
+  });
+
+  // Mobile horizontal scroll listener
+  if (track) {
+    track.addEventListener('scroll', () => {
+      if (!isDesktop()) {
+        updateShowcase();
+      }
+    }, { passive: true });
+  }
+
+  // Filter Buttons Logic
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
@@ -486,30 +594,25 @@ document.addEventListener('DOMContentLoaded', () => {
           card.style.display = '';
           setTimeout(() => {
             card.style.opacity = '1';
-            card.style.transform = '';
-          }, 50);
+          }, 30);
         } else {
           card.style.opacity = '0';
-          card.style.transform = 'scale(0.95)';
-          setTimeout(() => {
-            card.style.display = 'none';
-          }, 250);
+          card.classList.remove('is-active-project');
+          card.style.display = 'none';
         }
       });
 
-      if (track) {
-        setTimeout(() => {
-          track.scrollTo({ left: 0, behavior: 'smooth' });
-          updateCarouselState();
-        }, 100);
-      }
+      updateWrapperHeight();
+      scrollToIndex(0);
+      setTimeout(updateShowcase, 60);
     });
   });
 
-  // 3D Tilt Effect on Project Cards
+  // 3D Card Hover Perspective (Only active card tilts on desktop)
   if (!isTouch) {
     projectCards.forEach(card => {
       card.addEventListener('mousemove', (e) => {
+        if (!card.classList.contains('is-active-project') && isDesktop()) return;
         const rect = card.getBoundingClientRect();
         const cardX = e.clientX - rect.left;
         const cardY = e.clientY - rect.top;
@@ -519,19 +622,25 @@ document.addEventListener('DOMContentLoaded', () => {
         const deltaX = (cardX - centerX) / centerX;
         const deltaY = (cardY - centerY) / centerY;
 
-        const rotX = -deltaY * 8;
-        const rotY = deltaX * 10;
+        const rotX = -deltaY * 6;
+        const rotY = deltaX * 8;
 
-        card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(16px) scale3d(1.02, 1.02, 1.02)`;
+        card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(10px) scale3d(1.02, 1.02, 1.02)`;
       });
 
       card.addEventListener('mouseleave', () => {
-        card.style.transform = '';
+        if (card.classList.contains('is-active-project')) {
+          card.style.transform = 'scale(1) translateZ(0)';
+        } else {
+          card.style.transform = '';
+        }
       });
     });
   }
 
-  updateCarouselState();
+  // Initial setup call
+  updateWrapperHeight();
+  updateShowcase();
 
 
   /* ── 11. STATS COUNTER ANIMATION ────────────────────────────── */

@@ -655,7 +655,37 @@
                 </div>
             </div>
 
-            <div class="card-stack" id="projects-grid">
+            <!-- ────── 3D HORIZONTAL PROJECT SHOWCASE ────── -->
+            <div class="projects-carousel-container animate-item">
+                
+                <!-- HUD Controls: Counter, Progress Track, Navigation Arrows -->
+                <div class="projects-carousel-hud">
+                    <div class="carousel-hud-left">
+                        <span class="carousel-counter font-mono">
+                            <span class="current-slide" id="proj-current-num">01</span> / <span class="total-slides" id="proj-total-num">09</span>
+                        </span>
+                        <span class="carousel-scroll-hint font-mono">
+                            <i class="fas fa-arrows-left-right"></i> 3D Stage &bull; Scroll / Drag
+                        </span>
+                    </div>
+
+                    <div class="carousel-progress-rail">
+                        <div class="carousel-progress-fill" id="proj-progress-fill"></div>
+                    </div>
+
+                    <div class="carousel-hud-arrows">
+                        <button class="carousel-btn prev-btn" id="proj-prev-btn" aria-label="Previous Project" title="Previous Project">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="carousel-btn next-btn" id="proj-next-btn" aria-label="Next Project" title="Next Project">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3D Perspective Stage -->
+                <div class="projects-3d-stage" id="projects-3d-stage">
+                    <div class="projects-horizontal-track" id="projects-grid">
 
                 <!-- Project 1 – PRAVIX (Flagship AI) -->
                 <div class="glass-card project-card animate-item" data-category="ai web">
@@ -978,6 +1008,8 @@
                     </div>
                 </div>
 
+                    </div>
+                </div>
             </div>
         </section>
 

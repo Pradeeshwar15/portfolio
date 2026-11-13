@@ -364,10 +364,115 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  /* ── 10. PROJECT FILTER TABS ─────────────────────────────────── */
+  /* ── 10. 3D HORIZONTAL CAROUSEL & PROJECT FILTERS ─────────────── */
   const filterBtns = document.querySelectorAll('.filter-btn');
   const projectCards = document.querySelectorAll('#projects-grid .project-card');
+  const track = document.getElementById('projects-grid');
+  const stage = document.getElementById('projects-3d-stage');
+  const prevBtn = document.getElementById('proj-prev-btn');
+  const nextBtn = document.getElementById('proj-next-btn');
+  const currentNumEl = document.getElementById('proj-current-num');
+  const totalNumEl = document.getElementById('proj-total-num');
+  const progressFill = document.getElementById('proj-progress-fill');
 
+  function getVisibleCards() {
+    return Array.from(projectCards).filter(c => c.style.display !== 'none');
+  }
+
+  function updateCarouselState() {
+    if (!track) return;
+    const visibleCards = getVisibleCards();
+    const total = visibleCards.length;
+    if (totalNumEl) {
+      totalNumEl.textContent = total < 10 ? `0${total}` : `${total}`;
+    }
+
+    const scrollLeft = track.scrollLeft;
+    let activeIdx = 0;
+    visibleCards.forEach((card, idx) => {
+      const cardLeft = card.offsetLeft - track.offsetLeft;
+      if (scrollLeft >= cardLeft - 180) {
+        activeIdx = idx;
+      }
+    });
+
+    if (currentNumEl) {
+      const displayIdx = Math.min(total, activeIdx + 1);
+      currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
+    }
+
+    if (progressFill) {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const pct = maxScroll > 0 ? (scrollLeft / maxScroll) * 100 : 0;
+      progressFill.style.width = `${Math.min(100, Math.max(10, pct))}%`;
+    }
+  }
+
+  if (track) {
+    track.addEventListener('scroll', updateCarouselState, { passive: true });
+
+    // Arrow navigation
+    const getScrollStep = () => {
+      const firstCard = getVisibleCards()[0];
+      return firstCard ? firstCard.offsetWidth + 28 : 480;
+    };
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        track.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        track.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
+      });
+    }
+
+    // Drag to scroll
+    let isDown = false;
+    let startX = 0;
+    let scrollStart = 0;
+
+    track.addEventListener('mousedown', (e) => {
+      if (e.target.closest('a, button, input')) return;
+      isDown = true;
+      track.classList.add('grabbing');
+      startX = e.pageX - track.offsetLeft;
+      scrollStart = track.scrollLeft;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (isDown) {
+        isDown = false;
+        track.classList.remove('grabbing');
+      }
+    });
+
+    track.addEventListener('mousemove', (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - track.offsetLeft;
+      const walk = (x - startX) * 1.6;
+      track.scrollLeft = scrollStart - walk;
+    });
+
+    // Gentle wheel assist
+    if (stage) {
+      stage.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && Math.abs(e.deltaY) > 10) {
+          const atStart = track.scrollLeft <= 5 && e.deltaY < 0;
+          const atEnd = track.scrollLeft >= (track.scrollWidth - track.clientWidth - 5) && e.deltaY > 0;
+          if (!atStart && !atEnd) {
+            e.preventDefault();
+            track.scrollBy({ left: e.deltaY * 0.9, behavior: 'auto' });
+          }
+        }
+      }, { passive: false });
+    }
+  }
+
+  // Filter buttons logic
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
@@ -381,18 +486,52 @@ document.addEventListener('DOMContentLoaded', () => {
           card.style.display = '';
           setTimeout(() => {
             card.style.opacity = '1';
-            card.style.transform = 'translateY(0) scale(1)';
+            card.style.transform = '';
           }, 50);
         } else {
           card.style.opacity = '0';
-          card.style.transform = 'translateY(15px) scale(0.97)';
+          card.style.transform = 'scale(0.95)';
           setTimeout(() => {
             card.style.display = 'none';
-          }, 300);
+          }, 250);
         }
       });
+
+      if (track) {
+        setTimeout(() => {
+          track.scrollTo({ left: 0, behavior: 'smooth' });
+          updateCarouselState();
+        }, 100);
+      }
     });
   });
+
+  // 3D Tilt Effect on Project Cards
+  if (!isTouch) {
+    projectCards.forEach(card => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const cardX = e.clientX - rect.left;
+        const cardY = e.clientY - rect.top;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+
+        const deltaX = (cardX - centerX) / centerX;
+        const deltaY = (cardY - centerY) / centerY;
+
+        const rotX = -deltaY * 8;
+        const rotY = deltaX * 10;
+
+        card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(16px) scale3d(1.02, 1.02, 1.02)`;
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  }
+
+  updateCarouselState();
 
 
   /* ── 11. STATS COUNTER ANIMATION ────────────────────────────── */

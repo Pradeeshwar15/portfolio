@@ -536,7 +536,71 @@ body.cursor-click #cursor-ring {
   transform: translateY(-2px);
 }
 
-/* ── 9. PHYSICS LANYARD ID CARD STAGE ─────────────────────────── */
+/* ── 9. PHYSICS LANYARD ID CARD STAGE (TOP-OF-SCREEN & FULL-SCREEN) ─── */
+.fixed-ceiling-anchor {
+  position: fixed;
+  top: 0;
+  right: 22%;
+  transform: translateX(50%);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.ceiling-bracket {
+  width: 68px;
+  height: 12px;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+  border-radius: 0 0 8px 8px;
+  border-left: 1px solid #475569;
+  border-right: 1px solid #475569;
+  border-bottom: 1px solid #475569;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 10px rgba(16, 185, 129, 0.3);
+}
+.ceiling-clip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.25);
+  border: 1.5px solid var(--c-emerald);
+  margin-top: -2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+.clip-pivot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-emerald);
+  box-shadow: 0 0 6px var(--c-emerald);
+}
+
+/* Fullscreen SVG Elastic Cable Canvas */
+.fullscreen-lanyard-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 998;
+  overflow: visible;
+}
+#lanyard-path {
+  stroke: rgba(16, 185, 129, 0.8);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
+}
+#lanyard-clip-circle {
+  fill: var(--c-emerald);
+  filter: drop-shadow(0 0 6px var(--c-emerald));
+}
+
 .hero-lanyard-stage {
   position: relative;
   height: 480px;
@@ -547,89 +611,71 @@ body.cursor-click #cursor-ring {
   justify-content: flex-start;
   user-select: none;
   cursor: grab;
+  perspective: 1200px;
 }
 .hero-lanyard-stage:active {
   cursor: grabbing;
 }
 
-/* Ceiling Bracket */
-.lanyard-ceiling-anchor {
-  position: relative;
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-}
-.ceiling-bracket {
-  width: 60px;
-  height: 10px;
-  background: #1e293b;
-  border-radius: var(--radius-pill);
-  border: 1px solid #334155;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
-}
-.ceiling-clip {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: rgba(16, 185, 129, 0.2);
-  border: 1.5px solid var(--c-emerald);
-  margin-top: 2px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.clip-pivot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--c-emerald);
-}
-
-/* Lanyard SVG Cable Canvas */
-.lanyard-svg-canvas {
-  position: absolute;
-  top: 14px;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-  overflow: visible;
-}
-#lanyard-path {
-  stroke: rgba(16, 185, 129, 0.65);
-  stroke-width: 2.5;
-  fill: none;
-  stroke-linecap: round;
-}
-#lanyard-clip-circle {
-  fill: var(--c-emerald);
-}
-
-/* Lanyard Card */
+/* Lanyard Card (Unconstrained Full-Screen Swipable) */
 .lanyard-card {
-  position: absolute;
-  top: 120px;
-  width: 250px;
-  padding: 1.25rem 1.25rem 1rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 260px;
+  z-index: 1000;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  perspective: 1000px;
+  will-change: transform;
+}
+.lanyard-card:active {
+  cursor: grabbing;
+}
+
+.card-inner-3d {
+  position: relative;
+  width: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.card-inner-3d.flipped {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.25rem 1.1rem;
   text-align: center;
-  z-index: 25;
   border: 1px solid rgba(16, 185, 129, 0.35);
-  background: rgba(8, 14, 28, 0.92);
+  background: rgba(8, 14, 28, 0.94);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 25px rgba(16, 185, 129, 0.2);
-  transform-style: preserve-3d;
-  will-change: transform;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 25px rgba(16, 185, 129, 0.2);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.card-front {
+  position: relative;
+}
+.card-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: left;
+  padding: 1rem 1.1rem;
 }
 
 .card-lanyard-slot {
-  width: 34px;
+  width: 36px;
   height: 7px;
   background: #030712;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: var(--radius-pill);
   margin: 0 auto 0.85rem;
 }
@@ -715,6 +761,95 @@ body.cursor-click #cursor-ring {
   margin-top: 0.6rem;
 }
 
+/* Card Back Face Styles */
+.card-magstripe {
+  width: calc(100% + 2.2rem);
+  margin-left: -1.1rem;
+  height: 28px;
+  background: linear-gradient(180deg, #111827 0%, #030712 100%);
+  border-top: 1px solid #1f2937;
+  border-bottom: 1px solid #1f2937;
+  margin-top: 0.2rem;
+  margin-bottom: 0.6rem;
+}
+.card-back-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.68rem;
+}
+.card-chip-back {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.card-back-serial {
+  color: var(--text-dim);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+}
+.card-back-univ {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border-left: 2px solid var(--c-emerald);
+  padding-left: 0.5rem;
+}
+.card-back-univ strong {
+  color: #ffffff;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+.card-signature-line {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  padding: 0.3rem 0.5rem;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+.sig-label {
+  font-size: 0.54rem;
+  color: var(--text-muted);
+}
+.sig-val {
+  font-family: 'Brush Script MT', cursive, sans-serif;
+  font-size: 1.05rem;
+  color: #38bdf8;
+  line-height: 1.2;
+}
+.card-back-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.card-qr-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: rgba(10, 102, 194, 0.2);
+  border: 1px solid rgba(10, 102, 194, 0.6);
+  color: #38bdf8;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--trans-fast);
+}
+.card-qr-box:hover {
+  background: #0a66c2;
+  color: #ffffff;
+}
+.card-security-seal {
+  font-size: 0.56rem;
+  color: var(--c-emerald);
+  letter-spacing: 0.08em;
+}
+
 .lanyard-hint-badge {
   position: absolute;
   bottom: 0.5rem;
@@ -772,7 +907,7 @@ body.cursor-click #cursor-ring {
   box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);
 }
 
-/* ── 11. 3D WORKSTATION (UNFOLDING LAPTOP) ─────────────────────── */
+/* ── 11. 3D WORKSTATION (UNFOLDING MACBOOK PRO & LINKEDIN) ─────── */
 .workstation-section {
   padding: 5rem 0 6rem;
   text-align: center;
@@ -795,10 +930,10 @@ body.cursor-click #cursor-ring {
 }
 
 .laptop-3d-stage {
-  perspective: 1600px;
-  perspective-origin: center center;
+  perspective: 2000px;
+  perspective-origin: center 30%;
   width: 100%;
-  height: 520px;
+  height: 600px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -809,124 +944,144 @@ body.cursor-click #cursor-ring {
 .laptop-surface-glow {
   position: absolute;
   bottom: 40px;
-  width: min(580px, 85vw);
-  height: 120px;
+  width: min(720px, 92vw);
+  height: 150px;
   border-radius: 50%;
-  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.18) 0%, transparent 70%);
+  background: radial-gradient(circle at center, rgba(16, 185, 129, 0.22) 0%, transparent 70%);
   pointer-events: none;
-  filter: blur(24px);
+  filter: blur(32px);
 }
 
 .laptop-3d-model {
   position: relative;
-  width: min(520px, 86vw);
-  height: 320px;
+  width: min(650px, 90vw);
+  height: 380px;
   transform-style: preserve-3d;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Laptop Screen Lid (Rotates on Hinge) */
+/* MacBook Screen Lid (Rotates on Hinge: Closed 0deg -> Open 105deg) */
 .laptop-lid {
   position: absolute;
-  top: 10px;
+  top: 15px;
   width: 100%;
-  height: 300px;
-  border-radius: 14px 14px 2px 2px;
-  background: #020409;
-  border: 4px solid #1e293b;
-  box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(16, 185, 129, 0.15);
-  padding: 8px;
+  height: 360px;
   transform-origin: bottom center;
   transform-style: preserve-3d;
-  transform: rotateX(85deg);
+  transform: rotateX(0deg);
   will-change: transform;
-  transition: transform 0.08s linear;
+  transition: transform 0.06s linear;
+  z-index: 10;
 }
 
-.laptop-screen-display {
+.lid-flipper {
+  position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 8px;
-  background: #050b18;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.8), 0 0 20px rgba(16, 185, 129, 0.2);
+  transform-style: preserve-3d;
+}
+
+/* Outer Lid: Space Gray Aluminum with Embossed Glowing Apple Logo */
+.laptop-lid-outer {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px 16px 3px 3px;
+  background: linear-gradient(145deg, #2d3340 0%, #171b24 50%, #202632 100%);
+  border: 3px solid #3d4659;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.95), inset 0 1px 2px rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+
+.macbook-apple-logo {
+  color: #e2e8f0;
+  filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.45));
+  opacity: 0.92;
+  transition: transform 0.3s ease;
+}
+
+.macbook-outer-notch {
+  position: absolute;
+  bottom: 0;
+  width: 50px;
+  height: 6px;
+  background: #111827;
+  border-radius: 4px 4px 0 0;
+}
+
+/* Inner Lid: Liquid Retina XDR Screen showing LinkedIn Profile */
+.laptop-lid-inner {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px 16px 3px 3px;
+  background: #020409;
+  border: 3px solid #1f2937;
+  box-shadow: 0 -15px 50px rgba(0, 0, 0, 0.95), 0 0 35px rgba(16, 185, 129, 0.15);
+  padding: 8px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  opacity: 0.05;
+  transition: opacity 0.3s ease;
+}
+
+.laptop-lid.screen-active .laptop-lid-inner {
+  opacity: 1;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.95), 0 0 40px rgba(10, 102, 194, 0.25), 0 0 25px rgba(16, 185, 129, 0.2);
+}
+
+/* LinkedIn Browser Screen */
+.linkedin-screen-display {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: #060913;
+  border: 1px solid rgba(16, 185, 129, 0.25);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 0.85rem;
-  position: relative;
   overflow: hidden;
+  position: relative;
   text-align: left;
 }
 
-.screen-header {
+.screen-browser-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: #0b1120;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.72rem;
-}
-.window-controls {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-.control-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.dot-red { background: #ef4444; }
-.dot-yellow { background: #eab308; }
-.dot-green { background: #10b981; }
-.window-title-text {
-  margin-left: 0.45rem;
-  color: var(--text-muted);
-}
-.screen-status-badge {
   font-size: 0.68rem;
-  color: var(--c-emerald);
-  font-weight: 700;
+  z-index: 10;
 }
 
-.screen-code-body {
-  font-size: 0.75rem;
-  line-height: 1.6;
+.browser-address-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(3, 7, 18, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.2rem 0.75rem;
+  border-radius: var(--radius-pill);
   color: #cbd5e1;
-  padding: 0.6rem 0;
+  font-size: 0.66rem;
+  max-width: 60%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.code-line.comment {
-  color: #64748b;
-}
-.token-keyword { color: #c084fc; font-weight: 600; }
-.token-func { color: #38bdf8; }
-.token-string { color: #fde047; }
-.token-number { color: #f43f5e; }
 
-.code-telemetry-strip {
-  margin-top: 0.6rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-sm);
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-.telemetry-item {
-  display: flex;
-  flex-direction: column;
-}
-.telemetry-label {
-  font-size: 0.62rem;
-  color: var(--text-muted);
-  letter-spacing: 0.05em;
-}
-.telemetry-val {
-  font-size: 0.82rem;
+.screen-ssl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--c-emerald);
+  font-size: 0.64rem;
   font-weight: 700;
 }
 
@@ -935,73 +1090,347 @@ body.cursor-click #cursor-ring {
   top: 0;
   left: 50%;
   transform: translateX(-50%);
-  width: 36px;
-  height: 7px;
-  border-radius: 0 0 6px 6px;
+  width: 44px;
+  height: 9px;
+  border-radius: 0 0 7px 7px;
   background: #020409;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
+  z-index: 25;
 }
 .camera-lens {
-  width: 3px;
-  height: 3px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: rgba(16, 185, 129, 0.8);
+  background: #111827;
+  border: 1px solid #374151;
+}
+.camera-led {
+  width: 2.5px;
+  height: 2.5px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 5px #10b981;
 }
 
-/* Laptop Base (Keyboard) */
-.laptop-base {
+/* LinkedIn Profile View UI */
+.linkedin-view-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: #030712;
+}
+.linkedin-view-wrapper::-webkit-scrollbar {
+  width: 4px;
+}
+.linkedin-view-wrapper::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 2px;
+}
+
+.linkedin-header-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.85rem;
+  background: #0a1122;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.linkedin-logo-box {
+  font-size: 1.35rem;
+  color: #0a66c2;
+  display: flex;
+  align-items: center;
+}
+.linkedin-search-mock {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.2rem 0.65rem;
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-size: 0.6rem;
+  width: 45%;
+}
+.linkedin-nav-icons {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.in-icon {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: var(--trans-fast);
+}
+.in-icon:hover, .in-icon.active {
+  color: #ffffff;
+}
+
+.linkedin-profile-card {
+  margin: 0.5rem;
+  border-radius: 8px;
+  background: #090f1d;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.linkedin-cover-banner {
+  height: 65px;
+  background: linear-gradient(135deg, #0a66c2 0%, #032b5e 50%, #0b1a30 100%);
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.4rem 0.85rem;
+}
+.cover-tagline {
+  font-size: 0.55rem;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+}
+
+.linkedin-profile-info {
+  padding: 0 0.85rem 0.75rem;
+  position: relative;
+}
+.linkedin-avatar-container {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  margin-top: -29px;
+  border-radius: 50%;
+  border: 3px solid #090f1d;
+  background: #000;
+}
+.linkedin-profile-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.linkedin-avatar-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  color: #0a66c2;
+  background: #ffffff;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  line-height: 1;
+  border: 1.5px solid #090f1d;
+}
+
+.linkedin-profile-details {
+  margin-top: 0.4rem;
+}
+.linkedin-name-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.linkedin-user-name {
+  font-family: var(--font-heading);
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0;
+}
+.linkedin-pronouns {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+.linkedin-badge-in {
+  font-size: 0.55rem;
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.linkedin-user-headline {
+  font-size: 0.7rem;
+  color: #e2e8f0;
+  margin: 0.2rem 0 0.3rem;
+  line-height: 1.35;
+}
+.linkedin-meta-row {
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.linkedin-cta-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+.in-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: var(--trans-fast);
+}
+.in-btn-primary {
+  background: #0a66c2;
+  color: #ffffff;
+}
+.in-btn-primary:hover {
+  background: #004182;
+}
+.in-btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.in-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+.in-btn-outline {
+  background: transparent;
+  color: var(--c-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  font-size: 0.64rem;
+}
+.in-btn-outline:hover {
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.linkedin-highlights-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.6rem;
+}
+.highlight-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.18rem 0.45rem;
+  border-radius: 4px;
+  color: #cbd5e1;
+}
+
+/* MacBook Base (Unibody Aluminum, Keyboard, Trackpad & Speakers) */
+.macbook-base {
   position: absolute;
   bottom: 0;
   width: 104%;
-  height: 280px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-  border: 2px solid #334155;
-  box-shadow: 0 40px 90px rgba(0, 0, 0, 0.95), 0 0 35px rgba(16, 185, 129, 0.1);
+  height: 330px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #2a313d 0%, #151a22 100%);
+  border: 3px solid #3c4658;
+  box-shadow: 0 45px 100px rgba(0, 0, 0, 0.95), 0 0 35px rgba(16, 185, 129, 0.1);
   transform: rotateX(65deg) translateZ(0);
-  padding: 1.25rem 1.5rem;
+  padding: 1.25rem 1.4rem 1.4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+.macbook-speaker {
+  position: absolute;
+  top: 1.2rem;
+  width: 20px;
+  height: 155px;
+  background-image: radial-gradient(#111827 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.7;
+}
+.speaker-left { left: 0.85rem; }
+.speaker-right { right: 0.85rem; }
+
+.keyboard-well {
+  width: calc(100% - 50px);
+  margin: 0 auto;
+  height: 160px;
+  background: #020409;
+  border-radius: 8px;
+  border: 1px solid #1f2937;
+  padding: 6px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
-.keyboard-well {
-  width: 100%;
-  height: 140px;
-  background: #020409;
-  border-radius: 8px;
-  border: 1px solid #1e293b;
-  padding: 8px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
 .keyboard-row {
   display: flex;
-  gap: 4px;
-  height: 24px;
+  gap: 3px;
+  height: 26px;
 }
+.keyboard-row.fn-row {
+  height: 16px;
+}
+
 .key {
   flex: 1;
-  background: #1e293b;
+  background: #171e2e;
   border-radius: 3px;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  box-shadow: 0 1.5px 2px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  color: #94a3b8;
+  font-size: 0.52rem;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
 }
-.key-tab { flex: 1.6; }
+.key-esc, .key-touchid { flex: 1.2; }
+.key-tab { flex: 1.4; }
+.key-caps { flex: 1.5; }
+.key-enter { flex: 1.6; }
+.key-del { flex: 1.3; }
+.key-mod { flex: 1.1; }
 .key-space {
-  width: 50%;
-  margin: 0 auto;
-  background: #334155;
+  flex: 5.5;
+  background: #1e293b;
 }
-.laptop-trackpad {
-  width: 130px;
-  height: 70px;
+
+.macbook-trackpad {
+  width: 150px;
+  height: 85px;
   margin: 0 auto;
-  border-radius: 6px;
-  background: #090e1a;
-  border: 1px solid #1e293b;
+  border-radius: 8px;
+  background: #181f2a;
+  border: 1.5px solid #2d3748;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.laptop-front-lip {
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 65px;
+  height: 6px;
+  background: #111827;
+  border-radius: 0 0 6px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lip-notch {
+  width: 40px;
+  height: 3px;
+  background: #2d3748;
+  border-radius: 2px;
 }
 
 /* ── 12. ABOUT SECTION & IDENTITY MATRIX ──────────────────────── */

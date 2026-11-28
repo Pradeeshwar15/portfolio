@@ -115,6 +115,18 @@
 </head>
 <body>
 
+    <!-- ── TOP-OF-SCREEN CEILING ANCHOR & FULLSCREEN LANYARD SVG ── -->
+    <div id="ceiling-anchor-node" class="fixed-ceiling-anchor">
+        <div class="ceiling-bracket"></div>
+        <div class="ceiling-clip">
+            <span class="clip-pivot"></span>
+        </div>
+    </div>
+    <svg id="fullscreen-lanyard-svg" class="fullscreen-lanyard-canvas">
+        <path id="lanyard-path" d="M 0,0 Q 0,0 0,0" />
+        <circle id="lanyard-clip-circle" cx="0" cy="0" r="4.5" />
+    </svg>
+
     <!-- ── PAGE INTRO LOADER ─────────────────────────────────── -->
     <div id="loader">
         <div id="loader-center">
@@ -221,57 +233,79 @@
 
                 <!-- Right Hero: Interactive Hanging Lanyard ID Card -->
                 <div class="hero-lanyard-stage" id="lanyard-container">
-                    
-                    <!-- Ceiling Bracket & Anchor -->
-                    <div class="lanyard-ceiling-anchor">
-                        <div class="ceiling-bracket"></div>
-                        <div class="ceiling-clip">
-                            <span class="clip-pivot"></span>
-                        </div>
-                    </div>
 
-                    <!-- SVG Elastic Cable -->
-                    <svg id="lanyard-svg" class="lanyard-svg-canvas">
-                        <path id="lanyard-path" d="M 0,0 Q 0,0 0,0" />
-                        <circle id="lanyard-clip-circle" cx="0" cy="0" r="4.5" />
-                    </svg>
+                    <!-- The Physics-Based Hanging ID Badge (Full 3D Double-Sided) -->
+                    <div id="id-card" class="lanyard-card" title="Drag anywhere across the screen • Double-click to flip!">
+                        <div class="card-inner-3d">
+                            
+                            <!-- Front Side -->
+                            <div class="card-face card-front glass-panel">
+                                <!-- Lanyard Clip Slot -->
+                                <div class="card-lanyard-slot"></div>
 
-                    <!-- The Physics-Based Hanging ID Badge -->
-                    <div id="id-card" class="lanyard-card glass-panel" title="Drag to swing &bull; Double-click to flip!">
-                        
-                        <!-- Lanyard Clip Slot -->
-                        <div class="card-lanyard-slot"></div>
+                                <!-- Avatar Photo with Online Indicator -->
+                                <div class="card-avatar-box">
+                                    <img src="photo_recent.png" alt="Pradeeshwar S" onerror="this.onerror=null; this.src='profile.png';">
+                                    <span class="avatar-live-indicator"></span>
+                                </div>
 
-                        <!-- Avatar Photo with Online Indicator -->
-                        <div class="card-avatar-box">
-                            <img src="photo_recent.png" alt="Pradeeshwar S" onerror="this.onerror=null; this.src='profile.png';">
-                            <span class="avatar-live-indicator"></span>
-                        </div>
+                                <!-- Card Identity Details -->
+                                <div class="card-identity-meta">
+                                    <h3 class="card-user-name">PRADEESHWAR S</h3>
+                                    <span class="card-user-title font-mono">AI/ML &bull; SYSTEMS DEV</span>
+                                </div>
 
-                        <!-- Card Identity Details -->
-                        <div class="card-identity-meta">
-                            <h3 class="card-user-name">PRADEESHWAR S</h3>
-                            <span class="card-user-title font-mono">AI/ML &bull; SYSTEMS DEV</span>
-                        </div>
+                                <!-- Security Chip & Matriculation Code -->
+                                <div class="card-footer-meta font-mono">
+                                    <div class="chip-graphic">
+                                        <span class="chip-wire"></span>
+                                    </div>
+                                    <span class="card-id-code">ID: PS-2026</span>
+                                    <span class="card-badge-status">&bull; ADHI CSE</span>
+                                </div>
 
-                        <!-- Security Chip & Matriculation Code -->
-                        <div class="card-footer-meta font-mono">
-                            <div class="chip-graphic">
-                                <span class="chip-wire"></span>
+                                <!-- Barcode Strip -->
+                                <div class="card-barcode font-mono">
+                                    ||| | ||||| || |||||| | ||| ||||
+                                </div>
                             </div>
-                            <span class="card-id-code">ID: PS-2026</span>
-                            <span class="card-badge-status">&bull; ADHI CSE</span>
-                        </div>
 
-                        <!-- Barcode Strip -->
-                        <div class="card-barcode font-mono">
-                            ||| | ||||| || |||||| | ||| ||||
+                            <!-- Back Side -->
+                            <div class="card-face card-back glass-panel font-mono">
+                                <div class="card-lanyard-slot"></div>
+                                <div class="card-magstripe"></div>
+                                <div class="card-back-body">
+                                    <div class="card-chip-back">
+                                        <div class="chip-graphic">
+                                            <span class="chip-wire"></span>
+                                        </div>
+                                        <span class="card-back-serial">SEC-AUTH // 0x7E3F</span>
+                                    </div>
+                                    <div class="card-back-univ">
+                                        <strong>ADHI COLLEGE OF ENG &amp; TECH</strong>
+                                        <span>B.E. Computer Science &amp; Eng</span>
+                                        <span class="text-emerald">CGPA: 8.5 / 10 &bull; 2022-2026</span>
+                                    </div>
+                                    <div class="card-signature-line">
+                                        <span class="sig-label">AUTHORIZED SIGNATURE</span>
+                                        <span class="sig-val">Pradeeshwar S</span>
+                                    </div>
+                                    <div class="card-back-footer">
+                                        <a href="https://linkedin.com/in/pradeeshwars" target="_blank" rel="noopener noreferrer" class="card-qr-box" title="View LinkedIn Profile">
+                                            <i class="fab fa-linkedin"></i>
+                                            <span>LINKEDIN</span>
+                                        </a>
+                                        <span class="card-security-seal">&bull; VERIFIED TALENT &bull;</span>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
 
                     <!-- Floating Interaction Hint -->
                     <div class="lanyard-hint-badge font-mono">
-                        <i class="fas fa-hand-pointer"></i> Drag card &bull; Double-click to flip
+                        <i class="fas fa-hand-pointer"></i> Drag card anywhere across screen &bull; Double-click to flip
                     </div>
                 </div>
             </div>
@@ -306,11 +340,11 @@
             </div>
         </section>
 
-        <!-- ────── INTERACTIVE 3D WORKSTATION (UNFOLDING LAPTOP) ────── -->
+        <!-- ────── INTERACTIVE 3D WORKSTATION (UNFOLDING MACBOOK PRO) ────── -->
         <section id="workstation" class="workstation-section">
             <div class="section-center-header">
                 <h2 class="workstation-main-title">Interactive Workstation.</h2>
-                <p class="workstation-subtitle font-mono">Scroll down to unfold real production builds.</p>
+                <p class="workstation-subtitle font-mono">Scroll down to unfold the MacBook Pro and explore live credentials.</p>
             </div>
 
             <!-- 3D Laptop Perspective Stage -->
@@ -319,65 +353,166 @@
 
                 <div class="laptop-3d-model" id="laptop-model">
                     
-                    <!-- Laptop Screen Lid (Rotates on Hinge) -->
+                    <!-- Laptop Screen Lid (Rotates on Hinge: Closed 0deg -> Open 105deg) -->
                     <div class="laptop-lid" id="laptop-lid">
-                        <div class="laptop-screen-display">
+                        <div class="lid-flipper">
                             
-                            <!-- Display Terminal Header -->
-                            <div class="screen-header font-mono">
-                                <div class="window-controls">
-                                    <span class="control-dot dot-red"></span>
-                                    <span class="control-dot dot-yellow"></span>
-                                    <span class="control-dot dot-green"></span>
-                                    <span class="window-title-text">pravix-rag-kernel.py</span>
+                            <!-- Outer Lid (Closed State: Space Gray Aluminum + Embossed Apple Logo) -->
+                            <div class="laptop-lid-outer">
+                                <div class="macbook-apple-logo">
+                                    <svg viewBox="0 0 170 170" width="48" height="48" fill="currentColor">
+                                        <path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.75 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.42-6.08-3.7-3.04-7.69-7.85-11.97-14.42-6.19-9.5-10.97-20.2-14.34-32.11-3.37-11.9-5.06-23.23-5.06-33.99 0-14.43 3.66-26.4 10.99-35.91 7.33-9.52 16.58-14.39 27.75-14.62 4.9 0 10.37 1.34 16.4 4.02 6.03 2.68 9.94 4.09 11.73 4.23 1.95-.27 6.13-1.74 12.54-4.42 6.4-2.68 12.04-3.88 16.91-3.6 12.55.98 22.84 5.92 30.87 14.82-10.98 6.64-16.32 15.69-16.02 27.16.3 9.4 3.99 17.27 11.09 23.6 7.1 6.33 15.7 9.93 25.8 10.8-2.3 7.08-5.18 14.68-8.64 22.8zM119.22 31.84c0-7.36 2.67-14.44 8.01-21.25 5.34-6.8 11.95-10.59 19.83-11.37.11 1.09.16 2.06.16 2.92 0 7.37-2.73 14.38-8.19 21.03-5.46 6.66-12.05 10.43-19.78 11.31-.03-.87-.03-1.76-.03-2.64z"/>
+                                    </svg>
                                 </div>
-                                <span class="screen-status-badge font-mono"><i class="fas fa-shield-alt"></i> 5-TIER RAG ACTIVE</span>
+                                <div class="macbook-outer-notch"></div>
                             </div>
 
-                            <!-- Live Code / Benchmark Telemetry Screen -->
-                            <div class="screen-code-body font-mono">
-                                <div class="code-line comment"># PRAVIX Production Inference Engine Initialized</div>
-                                <div class="code-line"><span class="token-keyword">from</span> pravix.core <span class="token-keyword">import</span> HybridRAG, DeterministicSolver, ExactCache</div>
-                                <div class="code-line">engine = HybridRAG(tier_count=<span class="token-number">5</span>, cache_latency_ms=<span class="token-number">4.2</span>)</div>
-                                <div class="code-line"><span class="token-func">route_query</span>(<span class="token-string">"tcs_ninja_algorithmic_eval"</span>, candidate_id=<span class="token-number">202604</span>)</div>
-                                
-                                <div class="code-telemetry-strip">
-                                    <div class="telemetry-item">
-                                        <span class="telemetry-label">SUB-5MS LATENCY</span>
-                                        <strong class="telemetry-val text-cyan">4.18 ms</strong>
+                            <!-- Inner Lid (Opened State: Liquid Retina XDR Screen showing LinkedIn Profile) -->
+                            <div class="laptop-lid-inner">
+                                <div class="laptop-screen-display linkedin-screen-display">
+                                    
+                                    <!-- Screen Camera Notch -->
+                                    <div class="screen-camera-notch">
+                                        <span class="camera-lens"></span>
+                                        <span class="camera-led"></span>
                                     </div>
-                                    <div class="telemetry-item">
-                                        <span class="telemetry-label">TOKEN REDUCTION</span>
-                                        <strong class="telemetry-val text-emerald">71.4%</strong>
+
+                                    <!-- Browser Address Header -->
+                                    <div class="screen-browser-bar font-mono">
+                                        <div class="window-controls">
+                                            <span class="control-dot dot-red"></span>
+                                            <span class="control-dot dot-yellow"></span>
+                                            <span class="control-dot dot-green"></span>
+                                        </div>
+                                        <div class="browser-address-pill">
+                                            <i class="fas fa-lock text-emerald"></i>
+                                            <span>https://linkedin.com/in/pradeeshwars</span>
+                                        </div>
+                                        <div class="screen-ssl-badge">
+                                            <span class="status-pulse-dot"></span>
+                                            <span>ONLINE</span>
+                                        </div>
                                     </div>
-                                    <div class="telemetry-item">
-                                        <span class="telemetry-label">TEST COVERAGE</span>
-                                        <strong class="telemetry-val text-amber">770+ Qs</strong>
+
+                                    <!-- LinkedIn Profile Body -->
+                                    <div class="linkedin-view-wrapper">
+                                        <!-- Header Navigation -->
+                                        <div class="linkedin-header-nav">
+                                            <div class="linkedin-logo-box">
+                                                <i class="fab fa-linkedin"></i>
+                                            </div>
+                                            <div class="linkedin-search-mock font-mono">
+                                                <i class="fas fa-search"></i>
+                                                <span>Search Pradeeshwar's RAG &amp; systems...</span>
+                                            </div>
+                                            <div class="linkedin-nav-icons">
+                                                <span class="in-icon active"><i class="fas fa-home"></i></span>
+                                                <span class="in-icon"><i class="fas fa-user-friends"></i></span>
+                                                <span class="in-icon"><i class="fas fa-briefcase"></i></span>
+                                                <span class="in-icon"><i class="fas fa-comment-dots"></i></span>
+                                                <span class="in-icon"><i class="fas fa-bell"></i></span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Profile Container -->
+                                        <div class="linkedin-profile-card">
+                                            <!-- Banner with Tech Matrix -->
+                                            <div class="linkedin-cover-banner">
+                                                <div class="cover-tagline font-mono">
+                                                    <span>AI/ML DEVELOPER &bull; HYBRID RAG ARCHITECT &bull; SCALABLE SYSTEMS</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Profile Details -->
+                                            <div class="linkedin-profile-info">
+                                                <div class="linkedin-avatar-container">
+                                                    <img src="photo_recent.png" alt="Pradeeshwar S" class="linkedin-profile-avatar" onerror="this.onerror=null; this.src='profile.png';">
+                                                    <span class="linkedin-avatar-badge" title="Verified Professional"><i class="fas fa-check-circle"></i></span>
+                                                </div>
+
+                                                <div class="linkedin-profile-details">
+                                                    <div class="linkedin-name-row">
+                                                        <h3 class="linkedin-user-name">Pradeeshwar S</h3>
+                                                        <span class="linkedin-pronouns font-mono">(He/Him)</span>
+                                                        <span class="linkedin-badge-in">1st</span>
+                                                    </div>
+                                                    
+                                                    <p class="linkedin-user-headline">
+                                                        AI/ML Developer &bull; Software Engineer &bull; 5-Tier Hybrid RAG &amp; Autonomous Systems &bull; 3x National Hackathon Winner
+                                                    </p>
+
+                                                    <div class="linkedin-meta-row font-mono">
+                                                        <span class="linkedin-location"><i class="fas fa-map-marker-alt"></i> Chennai, Tamil Nadu, India</span>
+                                                        <span class="meta-separator">&bull;</span>
+                                                        <span class="linkedin-connections text-emerald"><strong>500+</strong> connections</span>
+                                                    </div>
+
+                                                    <!-- Action CTA Pills -->
+                                                    <div class="linkedin-cta-actions">
+                                                        <a href="https://linkedin.com/in/pradeeshwars" target="_blank" rel="noopener noreferrer" class="in-btn in-btn-primary">
+                                                            <i class="fab fa-linkedin"></i>
+                                                            <span>Connect</span>
+                                                        </a>
+                                                        <a href="#contact" class="in-btn in-btn-secondary">
+                                                            <i class="fas fa-paper-plane"></i>
+                                                            <span>Message</span>
+                                                        </a>
+                                                        <a href="https://linkedin.com/in/pradeeshwars" target="_blank" rel="noopener noreferrer" class="in-btn in-btn-outline font-mono">
+                                                            <span>View Profile <i class="fas fa-external-link-alt"></i></span>
+                                                        </a>
+                                                    </div>
+
+                                                    <!-- Experience Highlights Strip -->
+                                                    <div class="linkedin-highlights-strip font-mono">
+                                                        <div class="highlight-chip">
+                                                            <i class="fas fa-building text-cyan"></i>
+                                                            <span>Frontend Dev Intern @ <strong>Cetas IT</strong></span>
+                                                        </div>
+                                                        <div class="highlight-chip">
+                                                            <i class="fas fa-graduation-cap text-emerald"></i>
+                                                            <span>B.E. CSE @ <strong>Adhi College</strong> (8.5 CGPA)</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
+                                    
                                 </div>
                             </div>
 
-                            <!-- Screen Camera Notch -->
-                            <div class="screen-camera-notch">
-                                <span class="camera-lens"></span>
-                            </div>
                         </div>
                     </div>
 
-                    <!-- Laptop Keyboard Base -->
-                    <div class="laptop-base">
+                    <!-- MacBook Base with Keyboard, Trackpad & Speakers -->
+                    <div class="laptop-base macbook-base">
+                        <div class="macbook-speaker speaker-left"></div>
                         <div class="keyboard-well">
-                            <div class="keyboard-row">
-                                <span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span>
+                            <div class="keyboard-row fn-row">
+                                <span class="key key-esc">esc</span>
+                                <span class="key key-fn"></span><span class="key key-fn"></span><span class="key key-fn"></span>
+                                <span class="key key-fn"></span><span class="key key-fn"></span><span class="key key-fn"></span>
+                                <span class="key key-fn"></span><span class="key key-fn"></span><span class="key key-fn"></span>
+                                <span class="key key-touchid"></span>
                             </div>
                             <div class="keyboard-row">
-                                <span class="key key-tab"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span><span class="key"></span>
+                                <span class="key">`</span><span class="key">1</span><span class="key">2</span><span class="key">3</span><span class="key">4</span><span class="key">5</span><span class="key">6</span><span class="key">7</span><span class="key">8</span><span class="key">9</span><span class="key">0</span><span class="key">-</span><span class="key">=</span><span class="key key-del">del</span>
                             </div>
                             <div class="keyboard-row">
-                                <span class="key key-space"></span>
+                                <span class="key key-tab">tab</span><span class="key">Q</span><span class="key">W</span><span class="key">E</span><span class="key">R</span><span class="key">T</span><span class="key">Y</span><span class="key">U</span><span class="key">I</span><span class="key">O</span><span class="key">P</span><span class="key">[</span><span class="key">]</span><span class="key">\</span>
+                            </div>
+                            <div class="keyboard-row">
+                                <span class="key key-caps">caps</span><span class="key">A</span><span class="key">S</span><span class="key">D</span><span class="key">F</span><span class="key">G</span><span class="key">H</span><span class="key">J</span><span class="key">K</span><span class="key">L</span><span class="key">;</span><span class="key">'</span><span class="key key-enter">return</span>
+                            </div>
+                            <div class="keyboard-row">
+                                <span class="key key-mod">fn</span><span class="key key-mod">ctrl</span><span class="key key-mod">opt</span><span class="key key-mod">cmd</span><span class="key key-space"></span><span class="key key-mod">cmd</span><span class="key key-mod">opt</span>
                             </div>
                         </div>
-                        <div class="laptop-trackpad"></div>
+                        <div class="macbook-speaker speaker-right"></div>
+                        <div class="laptop-trackpad macbook-trackpad"></div>
+                        <div class="laptop-front-lip">
+                            <div class="lip-notch"></div>
+                        </div>
                     </div>
                 </div>
             </div>

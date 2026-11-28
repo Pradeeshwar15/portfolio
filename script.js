@@ -387,10 +387,15 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ── 6. 3D WORKSTATION (STICKY SCROLL-PINNED UNFOLDING MACBOOK PRO) ─ */
   const laptopSection = document.getElementById('workstation');
   const laptopLid = document.getElementById('laptop-lid');
+  const laptopModel = document.getElementById('laptop-model');
 
-  if (laptopSection && laptopLid) {
-    let currentLidAngle = 0;
-    let targetLidAngle = 0;
+  if (laptopSection && laptopLid && laptopModel) {
+    // Closed state: 75deg flat on base, scale 0.85
+    // Open state: -10deg upright facing camera directly, scale 1.35
+    let currentLidAngle = 75;
+    let targetLidAngle = 75;
+    let currentScale = 0.85;
+    let targetScale = 0.85;
 
     const handleLaptopScroll = () => {
       const rect = laptopSection.getBoundingClientRect();
@@ -398,33 +403,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (scrollable <= 0) return;
 
-      // Scrolled progress inside the 220vh track (0.0 when top reaches viewport, 1.0 when bottom hits)
+      // Scrolled progress inside the 280vh track (0.0 when top hits viewport, 1.0 when bottom hits)
       const scrolled = -rect.top;
       let progress = scrolled / scrollable;
       progress = Math.max(0, Math.min(1, progress));
 
-      // 3-Phase Animation:
-      // Phase 1 (0% to 15%): Closed lid (0deg - Apple logo facing viewer)
-      // Phase 2 (15% to 60%): Lid smoothly lifts and unfolds (0deg -> 95deg)
-      // Phase 3 (60% to 100%): Lid stays open at 95deg while user reads LinkedIn, then scrolls out
-      if (progress <= 0.15) {
-        targetLidAngle = 0;
-      } else if (progress < 0.60) {
-        const factor = (progress - 0.15) / 0.45;
-        targetLidAngle = factor * 95;
+      // 4-Phase Progression matched to the reference video:
+      // Phase 1 (0% to 10%): Laptop stays fixed, completely closed flat (75deg), scale 0.85 (Apple logo visible)
+      // Phase 2 (10% to 65%): Lid lifts slowly from 75deg down to -10deg upright, while camera zooms from 0.85 to 1.35
+      // Phase 3 (65% to 85%): Lid stays fully open at -10deg, zoomed in at 1.35, LinkedIn profile with #OpenToWork in full view
+      // Phase 4 (85% to 100%): Section cleanly unpins as you scroll past and transitions to Projects
+      if (progress <= 0.10) {
+        targetLidAngle = 75;
+        targetScale = 0.85;
+      } else if (progress < 0.65) {
+        const factor = (progress - 0.10) / 0.55;
+        targetLidAngle = 75 - (factor * 85); // 75deg (flat) down to -10deg (upright)
+        targetScale = 0.85 + (factor * 0.50); // 0.85 up to 1.35 (dolly zoom)
       } else {
-        targetLidAngle = 95;
+        targetLidAngle = -10;
+        targetScale = 1.35;
       }
     };
 
-    // Silky lerp physics loop for smooth hardware movement
+    // Silky lerp physics loop for smooth, heavy hardware movement
     const animateLaptopHinge = () => {
       currentLidAngle += (targetLidAngle - currentLidAngle) * 0.12;
+      currentScale += (targetScale - currentScale) * 0.12;
 
       laptopLid.style.transform = `rotateX(${currentLidAngle.toFixed(1)}deg)`;
+      laptopModel.style.transform = `scale(${currentScale.toFixed(3)})`;
 
-      // Screen illuminates as lid opens past 20deg
-      if (currentLidAngle > 20) {
+      // Screen illuminates as lid lifts past 45deg
+      if (currentLidAngle < 45) {
         laptopLid.classList.add('screen-active');
       } else {
         laptopLid.classList.remove('screen-active');

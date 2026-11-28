@@ -176,57 +176,57 @@ document.addEventListener('DOMContentLoaded', () => {
   onScroll();
 
 
-  /* ── 5. FULL-SCREEN FLEXIBLE HANGING LANYARD ID CARD ENGINE ─── */
-  const ceilingAnchor = document.getElementById('ceiling-anchor-node');
+  /* ── 5. HERO-CONFINED INTERACTIVE HANGING LANYARD ID CARD ──── */
   const lanyardContainer = document.getElementById('lanyard-container');
   const idCard = document.getElementById('id-card');
   const lanyardPath = document.getElementById('lanyard-path');
   const clipCircle = document.getElementById('lanyard-clip-circle');
 
-  if (idCard && lanyardPath && clipCircle) {
+  if (lanyardContainer && idCard && lanyardPath && clipCircle) {
     let isDragging = false;
-    let cardX = window.innerWidth * 0.78;
-    let cardY = 220;
-    let targetX = cardX;
-    let targetY = cardY;
+    let cardX = 0;
+    let cardY = 130;
+    let targetX = 0;
+    let targetY = 130;
     let velX = 0;
     let velY = 0;
     let rotZ = 0;
     let isFlipped = false;
 
-    // Pointer velocity tracking for fling/toss physics
-    let lastPointerX = cardX;
-    let lastPointerY = cardY;
+    // Velocity tracking for fling/toss momentum
+    let lastPointerX = 0;
+    let lastPointerY = 0;
     let pointerVx = 0;
     let pointerVy = 0;
 
     const cardInner = idCard.querySelector('.card-inner-3d');
 
-    // Get exact anchor coordinate at top of browser viewport
+    const getStageDimensions = () => {
+      const rect = lanyardContainer.getBoundingClientRect();
+      return {
+        width: rect.width || 340,
+        height: rect.height || 500,
+        left: rect.left,
+        top: rect.top
+      };
+    };
+
+    // Anchor at top-center of hero stage
     const getAnchorPoint = () => {
-      if (ceilingAnchor) {
-        const rect = ceilingAnchor.getBoundingClientRect();
-        return { x: rect.left + rect.width / 2, y: rect.bottom };
-      }
-      return { x: window.innerWidth * 0.78, y: 0 };
+      const dim = getStageDimensions();
+      return { x: dim.width / 2, y: 14 };
     };
 
-    // Calculate natural resting position based on hero layout
+    // Resting equilibrium point
     const getRestPoint = () => {
-      if (lanyardContainer) {
-        const stageRect = lanyardContainer.getBoundingClientRect();
-        return {
-          x: stageRect.left + stageRect.width / 2,
-          y: Math.max(100, Math.min(window.innerHeight - 340, stageRect.top + 160))
-        };
-      }
-      return { x: window.innerWidth * 0.78, y: 220 };
+      const dim = getStageDimensions();
+      return { x: dim.width / 2, y: 130 };
     };
 
-    // Initialize initial card position
-    const initRest = getRestPoint();
-    cardX = initRest.x;
-    cardY = initRest.y;
+    // Initialize positions
+    const initialRest = getRestPoint();
+    cardX = initialRest.x;
+    cardY = initialRest.y;
     targetX = cardX;
     targetY = cardY;
 
@@ -235,9 +235,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const rest = getRestPoint();
 
       if (!isDragging) {
-        // Multi-harmonic spring physics pulling back to resting equilibrium
-        const springK = 0.055;
-        const damping = 0.88;
+        // Multi-harmonic spring physics pulling toward resting equilibrium
+        const springK = 0.065;
+        const damping = 0.86;
 
         const forceX = (rest.x - cardX) * springK;
         const forceY = (rest.y - cardY) * springK;
@@ -248,29 +248,28 @@ document.addEventListener('DOMContentLoaded', () => {
         cardX += velX;
         cardY += velY;
 
-        // Dynamic pendulum sway based on displacement and velocity
-        rotZ = (velX * 0.85) + ((cardX - rest.x) * 0.05);
+        // Dynamic pendulum sway
+        rotZ = (velX * 0.85) + ((cardX - rest.x) * 0.08);
       } else {
-        // Fluid screen-wide tracking with inertia easing
+        // Fluid tracking with inertia easing
         cardX += (targetX - cardX) * 0.55;
         cardY += (targetY - cardY) * 0.55;
 
-        // Natural tilt toward the pull direction
-        rotZ = (cardX - anchor.x) * 0.035;
+        // Natural tilt in direction of pull
+        rotZ = (cardX - anchor.x) * 0.05;
       }
 
-      // Position card with 3D matrix (width is 260px, so offset by 130px to center on cursor)
-      const renderX = cardX - 130;
+      // Position the card inside the hero container (card is width: 250px, so offset by 125px)
+      const renderX = cardX - 125;
       const renderY = cardY;
       idCard.style.transform = `translate3d(${renderX.toFixed(1)}px, ${renderY.toFixed(1)}px, 0px) rotateZ(${rotZ.toFixed(2)}deg)`;
 
-      // Draw dynamic elastic cable from ceiling anchor to top center of card
+      // Draw dynamic elastic cable from ceiling bracket to clip slot on badge
       const cardClipX = cardX;
-      const cardClipY = cardY + 12;
+      const cardClipY = cardY + 10;
 
-      // Natural cable curvature with sag
       const midX = (anchor.x + cardClipX) / 2;
-      const sag = Math.min(60, Math.abs(cardClipX - anchor.x) * 0.15 + 15);
+      const sag = Math.min(45, Math.abs(cardClipX - anchor.x) * 0.15 + 10);
       const midY = (anchor.y + cardClipY) / 2 + sag;
 
       lanyardPath.setAttribute('d', `M ${anchor.x.toFixed(1)},${anchor.y.toFixed(1)} Q ${midX.toFixed(1)},${midY.toFixed(1)} ${cardClipX.toFixed(1)},${cardClipY.toFixed(1)}`);
@@ -280,41 +279,54 @@ document.addEventListener('DOMContentLoaded', () => {
       requestAnimationFrame(updateLanyardPhysics);
     };
 
-    // Mouse drag interaction (unconstrained screen-wide swipe)
+    // Pointer event helpers for consistent local coordinates
+    const getLocalCoords = (clientX, clientY) => {
+      const rect = lanyardContainer.getBoundingClientRect();
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    };
+
+    // Mouse drag interactions
     idCard.addEventListener('mousedown', (e) => {
       isDragging = true;
-      targetX = e.clientX;
-      targetY = e.clientY - 40;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
+      const coords = getLocalCoords(e.clientX, e.clientY);
+      targetX = coords.x;
+      targetY = coords.y - 30;
+      lastPointerX = coords.x;
+      lastPointerY = coords.y;
       pointerVx = 0;
       pointerVy = 0;
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
-      targetX = e.clientX;
-      targetY = e.clientY - 40;
+      const coords = getLocalCoords(e.clientX, e.clientY);
+      const dim = getStageDimensions();
 
-      // Track swipe velocity
-      pointerVx = e.clientX - lastPointerX;
-      pointerVy = e.clientY - lastPointerY;
-      lastPointerX = e.clientX;
-      lastPointerY = e.clientY;
+      // Soft clamp within hero area with generous flexibility
+      targetX = Math.max(-80, Math.min(dim.width + 80, coords.x));
+      targetY = Math.max(50, Math.min(dim.height - 20, coords.y - 30));
+
+      pointerVx = coords.x - lastPointerX;
+      pointerVy = coords.y - lastPointerY;
+      lastPointerX = coords.x;
+      lastPointerY = coords.y;
     });
 
     window.addEventListener('mouseup', () => {
       if (isDragging) {
         isDragging = false;
-        // Impart fling / toss momentum
-        velX = Math.max(-25, Math.min(25, pointerVx * 0.75));
-        velY = Math.max(-25, Math.min(25, pointerVy * 0.75));
+        // Impart fling/toss velocity momentum
+        velX = Math.max(-25, Math.min(25, pointerVx * 0.8));
+        velY = Math.max(-25, Math.min(25, pointerVy * 0.8));
       }
     });
 
     // Double-click energetic bounce & 3D card flip
     idCard.addEventListener('dblclick', () => {
-      velY -= 32; // Energetic upward bounce
+      velY -= 28; // Energetic upward bounce
       isFlipped = !isFlipped;
       if (cardInner) {
         cardInner.classList.toggle('flipped', isFlipped);
@@ -325,10 +337,11 @@ document.addEventListener('DOMContentLoaded', () => {
     idCard.addEventListener('touchstart', (e) => {
       isDragging = true;
       const touch = e.touches[0];
-      targetX = touch.clientX;
-      targetY = touch.clientY - 40;
-      lastPointerX = touch.clientX;
-      lastPointerY = touch.clientY;
+      const coords = getLocalCoords(touch.clientX, touch.clientY);
+      targetX = coords.x;
+      targetY = coords.y - 30;
+      lastPointerX = coords.x;
+      lastPointerY = coords.y;
       pointerVx = 0;
       pointerVy = 0;
     }, { passive: true });
@@ -336,31 +349,34 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('touchmove', (e) => {
       if (!isDragging) return;
       const touch = e.touches[0];
-      targetX = touch.clientX;
-      targetY = touch.clientY - 40;
+      const coords = getLocalCoords(touch.clientX, touch.clientY);
+      const dim = getStageDimensions();
 
-      pointerVx = touch.clientX - lastPointerX;
-      pointerVy = touch.clientY - lastPointerY;
-      lastPointerX = touch.clientX;
-      lastPointerY = touch.clientY;
+      targetX = Math.max(-80, Math.min(dim.width + 80, coords.x));
+      targetY = Math.max(50, Math.min(dim.height - 20, coords.y - 30));
+
+      pointerVx = coords.x - lastPointerX;
+      pointerVy = coords.y - lastPointerY;
+      lastPointerX = coords.x;
+      lastPointerY = coords.y;
     }, { passive: true });
 
     window.addEventListener('touchend', () => {
       if (isDragging) {
         isDragging = false;
-        velX = Math.max(-25, Math.min(25, pointerVx * 0.75));
-        velY = Math.max(-25, Math.min(25, pointerVy * 0.75));
+        velX = Math.max(-25, Math.min(25, pointerVx * 0.8));
+        velY = Math.max(-25, Math.min(25, pointerVy * 0.8));
       }
     });
 
-    // Scroll inertia on lanyard
+    // Scroll inertia on lanyard while user is viewing hero
     let lastScrollY = window.scrollY;
     window.addEventListener('scroll', () => {
       const currentScrollY = window.scrollY;
       const delta = currentScrollY - lastScrollY;
       lastScrollY = currentScrollY;
-      if (!isDragging && Math.abs(delta) > 1) {
-        velY += Math.max(-14, Math.min(14, delta * 0.35));
+      if (!isDragging && Math.abs(delta) > 1 && window.scrollY < 600) {
+        velY += Math.max(-12, Math.min(12, delta * 0.35));
       }
     }, { passive: true });
 
@@ -368,39 +384,47 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
 
-  /* ── 6. 3D WORKSTATION (CLOSED -> OPEN MACBOOK PRO ON SCROLL) ─ */
+  /* ── 6. 3D WORKSTATION (STICKY SCROLL-PINNED UNFOLDING MACBOOK PRO) ─ */
   const laptopSection = document.getElementById('workstation');
   const laptopLid = document.getElementById('laptop-lid');
 
   if (laptopSection && laptopLid) {
-    let currentProgress = 0;
-    let targetProgress = 0;
+    let currentLidAngle = 0;
+    let targetLidAngle = 0;
 
     const handleLaptopScroll = () => {
       const rect = laptopSection.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
+      const scrollable = rect.height - window.innerHeight;
 
-      // Range: Starts completely closed (0) when section is entering from below
-      // Reaches fully open (1.0 = 105deg) when section is centered
-      const startTrigger = windowHeight * 0.88;
-      const endTrigger = windowHeight * 0.18;
+      if (scrollable <= 0) return;
 
-      targetProgress = (startTrigger - rect.top) / (startTrigger - endTrigger);
-      targetProgress = Math.max(0, Math.min(1, targetProgress));
+      // Scrolled progress inside the 220vh track (0.0 when top reaches viewport, 1.0 when bottom hits)
+      const scrolled = -rect.top;
+      let progress = scrolled / scrollable;
+      progress = Math.max(0, Math.min(1, progress));
+
+      // 3-Phase Animation:
+      // Phase 1 (0% to 15%): Closed lid (0deg - Apple logo facing viewer)
+      // Phase 2 (15% to 60%): Lid smoothly lifts and unfolds (0deg -> 95deg)
+      // Phase 3 (60% to 100%): Lid stays open at 95deg while user reads LinkedIn, then scrolls out
+      if (progress <= 0.15) {
+        targetLidAngle = 0;
+      } else if (progress < 0.60) {
+        const factor = (progress - 0.15) / 0.45;
+        targetLidAngle = factor * 95;
+      } else {
+        targetLidAngle = 95;
+      }
     };
 
-    // Smooth physics scrub loop
+    // Silky lerp physics loop for smooth hardware movement
     const animateLaptopHinge = () => {
-      // Lerp for heavy, silky MacBook aluminum lid movement
-      currentProgress += (targetProgress - currentProgress) * 0.1;
+      currentLidAngle += (targetLidAngle - currentLidAngle) * 0.12;
 
-      // Closed lid is 0deg (Apple logo facing viewer)
-      // Open lid reaches 105deg (revealing Liquid Retina LinkedIn display)
-      const angle = currentProgress * 105;
-      laptopLid.style.transform = `rotateX(${angle.toFixed(1)}deg)`;
+      laptopLid.style.transform = `rotateX(${currentLidAngle.toFixed(1)}deg)`;
 
-      // Screen turns on and illuminates when lid lifts past 25deg
-      if (angle > 25) {
+      // Screen illuminates as lid opens past 20deg
+      if (currentLidAngle > 20) {
         laptopLid.classList.add('screen-active');
       } else {
         laptopLid.classList.remove('screen-active');

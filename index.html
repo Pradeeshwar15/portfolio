@@ -115,18 +115,6 @@
 </head>
 <body>
 
-    <!-- ── TOP-OF-SCREEN CEILING ANCHOR & FULLSCREEN LANYARD SVG ── -->
-    <div id="ceiling-anchor-node" class="fixed-ceiling-anchor">
-        <div class="ceiling-bracket"></div>
-        <div class="ceiling-clip">
-            <span class="clip-pivot"></span>
-        </div>
-    </div>
-    <svg id="fullscreen-lanyard-svg" class="fullscreen-lanyard-canvas">
-        <path id="lanyard-path" d="M 0,0 Q 0,0 0,0" />
-        <circle id="lanyard-clip-circle" cx="0" cy="0" r="4.5" />
-    </svg>
-
     <!-- ── PAGE INTRO LOADER ─────────────────────────────────── -->
     <div id="loader">
         <div id="loader-center">
@@ -234,8 +222,22 @@
                 <!-- Right Hero: Interactive Hanging Lanyard ID Card -->
                 <div class="hero-lanyard-stage" id="lanyard-container">
 
+                    <!-- Ceiling Bracket & Anchor (Top of Hero Stage) -->
+                    <div class="lanyard-ceiling-anchor" id="hero-ceiling-anchor">
+                        <div class="ceiling-bracket"></div>
+                        <div class="ceiling-clip">
+                            <span class="clip-pivot"></span>
+                        </div>
+                    </div>
+
+                    <!-- SVG Elastic Cable Canvas (Local to Hero Stage) -->
+                    <svg id="lanyard-svg" class="lanyard-svg-canvas">
+                        <path id="lanyard-path" d="M 0,0 Q 0,0 0,0" />
+                        <circle id="lanyard-clip-circle" cx="0" cy="0" r="4.5" />
+                    </svg>
+
                     <!-- The Physics-Based Hanging ID Badge (Full 3D Double-Sided) -->
-                    <div id="id-card" class="lanyard-card" title="Drag anywhere across the screen • Double-click to flip!">
+                    <div id="id-card" class="lanyard-card" title="Drag to swing • Double-click to flip!">
                         <div class="card-inner-3d">
                             
                             <!-- Front Side -->
@@ -342,10 +344,11 @@
 
         <!-- ────── INTERACTIVE 3D WORKSTATION (UNFOLDING MACBOOK PRO) ────── -->
         <section id="workstation" class="workstation-section">
-            <div class="section-center-header">
-                <h2 class="workstation-main-title">Interactive Workstation.</h2>
-                <p class="workstation-subtitle font-mono">Scroll down to unfold the MacBook Pro and explore live credentials.</p>
-            </div>
+            <div class="workstation-sticky-container" id="workstation-sticky">
+                <div class="section-center-header">
+                    <h2 class="workstation-main-title">Interactive Workstation.</h2>
+                    <p class="workstation-subtitle font-mono">Scroll down to unfold the MacBook Pro and explore live credentials.</p>
+                </div>
 
             <!-- 3D Laptop Perspective Stage -->
             <div class="laptop-3d-stage" id="laptop-stage">
@@ -515,6 +518,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
             </div>
         </section>
 

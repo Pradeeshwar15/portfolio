@@ -1,1012 +1,484 @@
-/* ============================================================
-   PRADEESHWAR S — PROFESSIONAL AI/ML & SOFTWARE PORTFOLIO
-   JavaScript: Honeycomb Canvas | Custom Cursor | Reactive Effects
-   ============================================================ */
-
-/* ── PAGE INTRO LOADER ─────────────────────────────────────────────────
-   Snappy HUD power-on sequence (~900ms) with instant skip on click/keypress.
-————————————————————————————————————————————————————— */
-(function initLoader() {
-  const loader = document.getElementById('loader');
-  const center = document.getElementById('loader-center');
-  if (!loader || !center) return;
-
-  let dismissed = false;
-  function dismissLoader() {
-    if (dismissed) return;
-    dismissed = true;
-    loader.classList.add('lb-exit');
-    setTimeout(() => {
-      try { loader.remove(); } catch (e) {}
-      document.body.classList.add('page-loaded');
-    }, 280);
-  }
-
-  // Instant skip on interaction
-  loader.addEventListener('click', dismissLoader);
-  document.addEventListener('keydown', dismissLoader, { once: true });
-  document.addEventListener('touchstart', dismissLoader, { once: true, passive: true });
-
-  // Swift automated timeline
-  setTimeout(() => center.classList.add('img-in'), 120);
-  setTimeout(() => center.classList.add('ring-in'), 280);
-  setTimeout(() => center.classList.add('shrink-out'), 720);
-  setTimeout(dismissLoader, 920);
-})();
+/* ==========================================================================
+   PRADEESHWAR S — CYBER-MINIMALIST PORTFOLIO SCRIPT
+   Inspired by Rishi Mistry's Portfolio Aesthetic (rishimistry.dev)
+   Spring lanyard physics, 3D laptop unfolding, ambient canvas & UI telemetry
+   ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
 
-  /* ── 1. CUSTOM CURSOR (DESKTOP ONLY) ────────────────────────── */
-  const cursorDot  = document.getElementById('cursor-dot');
+  /* ── 1. LOADER DISMISSAL ─────────────────────────────────────── */
+  const loader = document.getElementById('loader');
+  if (loader) {
+    const dismissLoader = () => {
+      loader.classList.add('loaded');
+      setTimeout(() => loader.remove(), 600);
+    };
+    window.addEventListener('load', () => setTimeout(dismissLoader, 400));
+    // Fallback: dismiss within 1.2s max so user never waits
+    setTimeout(dismissLoader, 1200);
+  }
+
+
+  /* ── 2. HUD CUSTOM CURSOR ─────────────────────────────────────── */
+  const cursorDot = document.getElementById('cursor-dot');
   const cursorRing = document.getElementById('cursor-ring');
-  const spotlight  = document.getElementById('cursor-spotlight');
+  const isTouch = window.matchMedia('(pointer: coarse)').matches;
 
-  const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia('(hover: none)').matches;
+  if (!isTouch && cursorDot && cursorRing) {
+    let mouseX = window.innerWidth / 2;
+    let mouseY = window.innerHeight / 2;
+    let ringX = mouseX;
+    let ringY = mouseY;
 
-  let mouseX = window.innerWidth / 2;
-  let mouseY = window.innerHeight / 2;
-  let ringX  = mouseX;
-  let ringY  = mouseY;
-
-  const lerpFactor = 0.14;
-
-  if (!isTouch) {
-    document.addEventListener('mousemove', (e) => {
+    window.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
+      cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
     });
 
-    function animateCursor() {
-      if (cursorDot) {
-        cursorDot.style.left = mouseX + 'px';
-        cursorDot.style.top  = mouseY + 'px';
-      }
-      ringX += (mouseX - ringX) * lerpFactor;
-      ringY += (mouseY - ringY) * lerpFactor;
-      if (cursorRing) {
-        cursorRing.style.left = ringX + 'px';
-        cursorRing.style.top  = ringY + 'px';
-      }
-      if (spotlight) {
-        spotlight.style.left = mouseX + 'px';
-        spotlight.style.top  = mouseY + 'px';
-      }
-      requestAnimationFrame(animateCursor);
-    }
-    animateCursor();
+    const renderCursor = () => {
+      ringX += (mouseX - ringX) * 0.2;
+      ringY += (mouseY - ringY) * 0.2;
+      cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      requestAnimationFrame(renderCursor);
+    };
+    requestAnimationFrame(renderCursor);
 
-    const interactiveEls = document.querySelectorAll(
-      'a, button, .btn, .tab-btn, .filter-btn, .glass-card, .tag, .action-link, .action-btn, .contact-info a, .contact-copy-btn'
-    );
-    interactiveEls.forEach(el => {
+    // Hover & click states
+    document.querySelectorAll('a, button, input, .glass-panel, .lanyard-card, .tech-pill, .filter-tab').forEach((el) => {
       el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'));
       el.addEventListener('mouseleave', () => document.body.classList.remove('cursor-hover'));
     });
 
-    document.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-    document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
-    document.addEventListener('mouseleave', () => {
-      if (cursorDot)  cursorDot.style.opacity  = '0';
-      if (cursorRing) cursorRing.style.opacity = '0';
-    });
-    document.addEventListener('mouseenter', () => {
-      if (cursorDot)  cursorDot.style.opacity  = '1';
-      if (cursorRing) cursorRing.style.opacity = '1';
-    });
-  } else {
-    if (cursorDot) cursorDot.style.display = 'none';
-    if (cursorRing) cursorRing.style.display = 'none';
-    if (spotlight) spotlight.style.display = 'none';
+    window.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
+    window.addEventListener('mouseup', () => document.body.classList.remove('cursor-click'));
   }
 
-  document.addEventListener('mousedown', () => document.body.classList.add('cursor-click'));
-  document.addEventListener('mouseup',   () => document.body.classList.remove('cursor-click'));
-  document.addEventListener('mouseleave', () => {
-    if (cursorDot)  cursorDot.style.opacity  = '0';
-    if (cursorRing) cursorRing.style.opacity = '0';
-  });
-  document.addEventListener('mouseenter', () => {
-    if (cursorDot)  cursorDot.style.opacity  = '1';
-    if (cursorRing) cursorRing.style.opacity = '1';
-  });
 
-
-  /* ── 2. HONEYCOMB BACKGROUND ───────────────────────────────────────── */
-  const canvas = document.getElementById('aurora-canvas');
+  /* ── 3. AMBIENT CONSTELLATION CANVAS ─────────────────────────── */
+  const canvas = document.getElementById('ambient-canvas');
   if (canvas) {
     const ctx = canvas.getContext('2d');
-    let W = canvas.width = window.innerWidth;
-    let H = canvas.height = window.innerHeight;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
 
     window.addEventListener('resize', () => {
-      W = canvas.width = window.innerWidth;
-      H = canvas.height = window.innerHeight;
-      initHexGrid();
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
     });
 
-    const hexRadius = 40;
-    const hexWidth = Math.sqrt(3) * hexRadius;
-    const hexHeight = 2 * hexRadius;
-    const yOffset = hexHeight * 0.75;
-    let hexagons = [];
+    const particles = [];
+    const particleCount = Math.min(50, Math.floor(width / 30));
 
-    class Hexagon {
-      constructor(x, y, row, col) {
-        this.x = x;
-        this.y = y;
-        this.row = row;
-        this.col = col;
-        this.baseOpacity = Math.random() * 0.1;
-        this.pulseSpeed = 0.005 + Math.random() * 0.01;
-        this.phase = Math.random() * Math.PI * 2;
-        this.floatSpeed = 0.5 + Math.random() * 1;
-        this.floatOffset = Math.random() * Math.PI * 2;
-      }
+    for (let i = 0; i < particleCount; i++) {
+      particles.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35,
+        radius: Math.random() * 1.5 + 0.5,
+        alpha: Math.random() * 0.4 + 0.15,
+      });
+    }
 
-      draw(ctx, time) {
-        const opacity = this.baseOpacity + (Math.sin(time * this.pulseSpeed + this.phase) * 0.08);
-        if (opacity <= 0.01) return;
+    const drawParticles = () => {
+      ctx.clearRect(0, 0, width, height);
 
-        const currentY = this.y + Math.sin(time * 0.002 * this.floatSpeed + this.floatOffset) * 10;
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < 0) p.x = width;
+        if (p.x > width) p.x = 0;
+        if (p.y < 0) p.y = height;
+        if (p.y > height) p.y = 0;
 
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const angle = (Math.PI / 3) * i - (Math.PI / 6);
-          const px = this.x + hexRadius * Math.cos(angle);
-          const py = currentY + hexRadius * Math.sin(angle);
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(16, 185, 129, ${p.alpha})`;
+        ctx.fill();
 
-        ctx.strokeStyle = `rgba(0, 243, 255, ${opacity})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        if (opacity > 0.15) {
-            ctx.fillStyle = `rgba(0, 102, 255, ${opacity * 0.2})`;
-            ctx.fill();
-        }
-      }
-    }
-
-    function initHexGrid() {
-      hexagons = [];
-      const cols = Math.ceil(W / hexWidth) + 1;
-      const rows = Math.ceil(H / yOffset) + 1;
-
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          let x = col * hexWidth;
-          let y = row * yOffset;
-          if (row % 2 !== 0) {
-            x += hexWidth / 2;
-          }
-          if (Math.random() > 0.3) {
-             hexagons.push(new Hexagon(x, y, row, col));
+        // Connect nearby nodes
+        for (let j = idx + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
+          if (dist < 120) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle = `rgba(16, 185, 129, ${0.06 * (1 - dist / 120)})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
           }
         }
-      }
-    }
+      });
 
-    initHexGrid();
-
-    function drawHoneycomb(time) {
-      ctx.clearRect(0, 0, W, H);
-      hexagons.forEach(hex => hex.draw(ctx, time));
-      requestAnimationFrame(drawHoneycomb);
-    }
-
-    requestAnimationFrame(drawHoneycomb);
+      requestAnimationFrame(drawParticles);
+    };
+    requestAnimationFrame(drawParticles);
   }
 
 
-  /* ── 3. NAVBAR SCROLL EFFECT & MOBILE MENU ──────────────────── */
-  const navbar = document.querySelector('.navbar');
+  /* ── 4. FLOATING NAVBAR SCROLL & ACTIVE TRACKING ─────────────── */
+  const navbar = document.getElementById('navbar');
+  const navLinks = document.querySelectorAll('.nav-links .nav-link');
+  const sections = document.querySelectorAll('section[id]');
   const mobileMenuBtn = document.getElementById('mobile-menu');
   const navLinksContainer = document.getElementById('nav-links');
 
-  window.addEventListener('scroll', () => {
-    navbar.classList.toggle('scrolled', window.scrollY > 30);
-  }, { passive: true });
-
+  // Mobile menu toggle
   if (mobileMenuBtn && navLinksContainer) {
-    mobileMenuBtn.addEventListener('click', () => {
+    mobileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       navLinksContainer.classList.toggle('active');
     });
 
-    const links = navLinksContainer.querySelectorAll('a');
-    links.forEach(link => {
-      link.addEventListener('click', () => {
+    document.addEventListener('click', (e) => {
+      if (!navLinksContainer.contains(e.target) && !mobileMenuBtn.contains(e.target)) {
         navLinksContainer.classList.remove('active');
-      });
-    });
-  }
-
-
-  /* ── 4. SCROLLSPY (Active Nav Highlight) ─────────────────────── */
-  const navLinks = document.querySelectorAll('.nav-links a');
-  const sections = document.querySelectorAll('.scroll-section');
-
-  const scrollObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        navLinks.forEach(link => link.classList.remove('active'));
-        const id = entry.target.getAttribute('id');
-        const activeLink = document.querySelector(`.nav-links a[href="#${id}"]`);
-        if (activeLink) {
-          activeLink.classList.add('active');
-          if (window.innerWidth <= 850) {
-            activeLink.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          }
-        }
       }
     });
-  }, {
-    root: null,
-    rootMargin: '-40% 0px -60% 0px',
-    threshold: 0
-  });
 
-  sections.forEach(s => scrollObserver.observe(s));
-
-
-  /* ── 5. SCROLL REVEAL ANIMATIONS ────────────────────────────── */
-  const animItems = document.querySelectorAll('.animate-item:not(#projects-grid .project-card)');
-
-  animItems.forEach(item => {
-    item.style.opacity   = '0';
-    item.style.transform = 'translateY(28px)';
-    item.style.transition = 'none';
-  });
-
-  const revealObserver = new IntersectionObserver((entries, observer) => {
-    entries.forEach((entry, i) => {
-      if (entry.isIntersecting) {
-        setTimeout(() => {
-          entry.target.style.transition =
-            'opacity 0.6s cubic-bezier(0.16,1,0.3,1), transform 0.6s cubic-bezier(0.16,1,0.3,1)';
-          entry.target.style.opacity   = '1';
-          entry.target.style.transform = 'translateY(0)';
-        }, i * 80);
-        observer.unobserve(entry.target);
-      }
+    navLinks.forEach((link) => {
+      link.addEventListener('click', () => navLinksContainer.classList.remove('active'));
     });
-  }, {
-    rootMargin: '0px 0px -60px 0px',
-    threshold: 0.08
-  });
-
-  setTimeout(() => animItems.forEach(item => revealObserver.observe(item)), 400);
-
-
-  /* ── 6. CARD MOUSE-REACTIVE GLOW ────────────────────────────── */
-  document.querySelectorAll('.glass-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    });
-  });
-
-
-  /* ── 7. MAGNETIC BUTTON EFFECT ───────────────────────────────── */
-  document.querySelectorAll('.btn, .tab-btn, .filter-btn').forEach(btn => {
-    btn.addEventListener('mousemove', e => {
-      const rect = btn.getBoundingClientRect();
-      const dx   = (e.clientX - (rect.left + rect.width  / 2)) * 0.25;
-      const dy   = (e.clientY - (rect.top  + rect.height / 2)) * 0.25;
-      btn.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-    btn.addEventListener('mouseleave', () => {
-      btn.style.transform = '';
-    });
-  });
-
-
-  /* ── 8. TAG RIPPLE CLICK EFFECT ──────────────────────────────── */
-  document.querySelectorAll('.tag').forEach(tag => {
-    tag.addEventListener('click', e => {
-      const ripple = document.createElement('span');
-      const rect   = tag.getBoundingClientRect();
-      const size   = Math.max(rect.width, rect.height);
-      ripple.style.cssText = `
-        position:absolute; border-radius:50%; pointer-events:none;
-        width:${size}px; height:${size}px;
-        left:${e.clientX - rect.left - size/2}px;
-        top:${e.clientY - rect.top - size/2}px;
-        background:rgba(255,255,255,0.22);
-        transform:scale(0); animation:rippleAnim 0.5s ease forwards;
-      `;
-      tag.style.position = 'relative';
-      tag.style.overflow = 'hidden';
-      tag.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 600);
-    });
-  });
-
-  const rippleStyle = document.createElement('style');
-  rippleStyle.textContent = `@keyframes rippleAnim { to { transform:scale(2.5); opacity:0; } }`;
-  document.head.appendChild(rippleStyle);
-
-
-  /* ── 9. HERO TYPING EFFECT ───────────────────────────────────── */
-  const subtitle = document.querySelector('.hero .subtitle');
-  if (subtitle) {
-    const roles = [
-      'AI/ML Developer',
-      'Software Engineer',
-      'GenAI & RAG Specialist',
-      'Full Stack Builder'
-    ];
-    let roleIdx = 0, charIdx = 0, deleting = false;
-
-    function typeRole() {
-      const current = roles[roleIdx];
-      if (!deleting && charIdx <= current.length) {
-        subtitle.textContent = current.substring(0, charIdx) + (charIdx < current.length ? '|' : ' ▌');
-        charIdx++;
-        setTimeout(typeRole, charIdx === current.length + 1 ? 1600 : 70);
-      } else if (deleting && charIdx >= 0) {
-        subtitle.textContent = current.substring(0, charIdx) + '|';
-        charIdx--;
-        setTimeout(typeRole, 40);
-      } else if (!deleting) {
-        deleting = true;
-        setTimeout(typeRole, 800);
-      } else {
-        deleting = false; charIdx = 0;
-        roleIdx = (roleIdx + 1) % roles.length;
-        setTimeout(typeRole, 300);
-      }
-    }
-    setTimeout(typeRole, 1200);
   }
 
-
-  /* ── 10. PINNED 3D PROJECT SHOWCASE & FILTERS ─────────────────── */
-  const wrapper = document.getElementById('pinned-projects-wrapper');
-  const sticky = document.getElementById('pinned-projects-sticky');
-  const track = document.getElementById('projects-grid');
-  const stage = document.getElementById('projects-3d-stage');
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const projectCards = document.querySelectorAll('#projects-grid .project-card');
-  const prevBtn = document.getElementById('proj-prev-btn');
-  const nextBtn = document.getElementById('proj-next-btn');
-  const currentNumEl = document.getElementById('proj-current-num');
-  const totalNumEl = document.getElementById('proj-total-num');
-  const progressFill = document.getElementById('proj-progress-fill');
-
-  function getVisibleCards() {
-    return Array.from(projectCards).filter(c => c.style.display !== 'none');
-  }
-
-  function isDesktop() {
-    return window.innerWidth > 768;
-  }
-
-  function updateWrapperHeight() {
-    const visibleCards = getVisibleCards();
-    const count = visibleCards.length;
-    if (totalNumEl) {
-      totalNumEl.textContent = count < 10 ? `0${count}` : `${count}`;
+  // Navbar background switch & Active Section highlight
+  const onScroll = () => {
+    const scrollY = window.scrollY;
+    if (navbar) {
+      if (scrollY > 50) navbar.classList.add('scrolled');
+      else navbar.classList.remove('scrolled');
     }
 
-    if (!isDesktop() || !wrapper) {
-      if (wrapper) {
-        wrapper.style.minHeight = 'auto';
-        wrapper.style.height = 'auto';
-      }
-      if (sticky) {
-        sticky.classList.remove('is-pinned', 'is-scrolled-past');
-        sticky.style.position = 'relative';
-        sticky.style.top = '0';
-      }
-      if (track) track.style.transform = '';
-      return;
-    }
-
-    // Each project card takes ~85vh of scroll travel + 1 viewport buffer
-    const scrollPerCard = window.innerHeight * 0.85;
-    const totalHeight = Math.max(1, count - 1) * scrollPerCard + window.innerHeight;
-    wrapper.style.minHeight = `${totalHeight}px`;
-    wrapper.style.height = `${totalHeight}px`;
-  }
-
-  function getCardStep() {
-    const visibleCards = getVisibleCards();
-    if (visibleCards.length < 2) {
-      return visibleCards[0] ? visibleCards[0].offsetWidth + 40 : 1020;
-    }
-    return visibleCards[1].offsetLeft - visibleCards[0].offsetLeft;
-  }
-
-  function updateActiveCard(activeIdx, visibleCards) {
-    const count = visibleCards.length;
-    if (currentNumEl) {
-      const displayIdx = Math.min(count, Math.max(1, activeIdx + 1));
-      currentNumEl.textContent = displayIdx < 10 ? `0${displayIdx}` : `${displayIdx}`;
-    }
-    visibleCards.forEach((card, idx) => {
-      if (idx === activeIdx) {
-        card.classList.add('is-active-project');
-      } else {
-        card.classList.remove('is-active-project');
+    // Active link highlighting
+    let currentId = '';
+    sections.forEach((sec) => {
+      const top = sec.offsetTop - 180;
+      const height = sec.offsetHeight;
+      if (scrollY >= top && scrollY < top + height) {
+        currentId = sec.getAttribute('id');
       }
     });
-  }
 
-  let ticking = false;
-
-  function updateShowcase() {
-    if (!track) return;
-    const visibleCards = getVisibleCards();
-    const count = visibleCards.length;
-    if (count === 0) return;
-
-    if (!isDesktop()) {
-      // Mobile native horizontal scroll tracking
-      const scrollLeft = track.scrollLeft;
-      const maxScroll = track.scrollWidth - track.clientWidth;
-      const pct = maxScroll > 0 ? (scrollLeft / maxScroll) : 0;
-      let activeIdx = 0;
-      visibleCards.forEach((card, idx) => {
-        if (scrollLeft >= card.offsetLeft - 140) {
-          activeIdx = idx;
+    if (currentId) {
+      navLinks.forEach((link) => {
+        if (link.getAttribute('href') === `#${currentId}`) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
         }
       });
-      updateActiveCard(activeIdx, visibleCards);
-      if (progressFill) {
-        progressFill.style.width = `${Math.min(100, Math.max(10, pct * 100))}%`;
-      }
-      return;
     }
-
-    // Desktop Pinned Scroll
-    if (!wrapper || !sticky) return;
-    const wrapperRect = wrapper.getBoundingClientRect();
-    const stickyTop = 4.2 * 16; // 4.2rem navbar offset (~67px)
-    const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-    const scrolledDistance = stickyTop - wrapperRect.top;
-
-    if (scrolledDistance < 0) {
-      // 1. BEFORE REACHING PINNED SECTION: sits at top of wrapper
-      sticky.classList.remove('is-pinned', 'is-scrolled-past');
-      sticky.style.position = 'relative';
-      sticky.style.top = '0';
-      sticky.style.left = '0';
-      sticky.style.width = '100vw';
-      track.style.transform = 'translateX(0px)';
-      updateActiveCard(0, visibleCards);
-      if (progressFill) progressFill.style.width = `${(1 / count) * 100}%`;
-    } else if (scrolledDistance <= scrollableDistance) {
-      // 2. ACTIVE PINNED STATE: PHYSICALLY LOCKED TO VIEWPORT (NO VERTICAL SCROLL)
-      sticky.classList.add('is-pinned');
-      sticky.classList.remove('is-scrolled-past');
-      sticky.style.position = 'fixed';
-      sticky.style.top = `${stickyTop}px`;
-      sticky.style.left = '0';
-      sticky.style.width = '100vw';
-      sticky.style.zIndex = '60';
-
-      const progress = scrollableDistance > 0 ? (scrolledDistance / scrollableDistance) : 0;
-      const step = getCardStep();
-      const maxScrollX = Math.max(0, (count - 1) * step);
-      const currentTranslateX = progress * maxScrollX;
-      track.style.transform = `translateX(-${currentTranslateX}px)`;
-
-      const activeIdx = Math.min(count - 1, Math.max(0, Math.round(progress * (count - 1))));
-      updateActiveCard(activeIdx, visibleCards);
-
-      if (progressFill) {
-        progressFill.style.width = `${Math.min(100, Math.max(8, progress * 100))}%`;
-      }
-    } else {
-      // 3. FINISHED ALL 9 PROJECTS: ANCHORED AT BOTTOM OF WRAPPER, VERTICAL SCROLL RESUMES
-      sticky.classList.remove('is-pinned');
-      sticky.classList.add('is-scrolled-past');
-      sticky.style.position = 'absolute';
-      sticky.style.top = `${scrollableDistance}px`;
-      sticky.style.left = '0';
-      sticky.style.width = '100vw';
-      sticky.style.zIndex = '60';
-
-      const step = getCardStep();
-      const maxScrollX = Math.max(0, (count - 1) * step);
-      track.style.transform = `translateX(-${maxScrollX}px)`;
-      updateActiveCard(count - 1, visibleCards);
-
-      if (progressFill) {
-        progressFill.style.width = '100%';
-      }
-    }
-  }
-
-  function onScroll() {
-    if (!ticking) {
-      requestAnimationFrame(() => {
-        updateShowcase();
-        ticking = false;
-      });
-      ticking = true;
-    }
-  }
-
+  };
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => {
-    updateWrapperHeight();
-    updateShowcase();
-  });
+  onScroll();
 
-  // Direct Arrow Navigation (smooth window scroll or mobile track scroll)
-  function scrollToIndex(targetIdx) {
-    const visibleCards = getVisibleCards();
-    const count = visibleCards.length;
-    if (count === 0) return;
-    const clampedIdx = Math.max(0, Math.min(count - 1, targetIdx));
 
-    if (!isDesktop()) {
-      const targetCard = visibleCards[clampedIdx];
-      if (targetCard) {
-        targetCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  /* ── 5. INTERACTIVE HANGING LANYARD ID CARD ENGINE ──────────── */
+  const lanyardContainer = document.getElementById('lanyard-container');
+  const idCard = document.getElementById('id-card');
+  const lanyardPath = document.getElementById('lanyard-path');
+  const clipCircle = document.getElementById('lanyard-clip-circle');
+
+  if (lanyardContainer && idCard && lanyardPath && clipCircle) {
+    let isDragging = false;
+    let cardX = 0;
+    let cardY = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let velX = 0;
+    let velY = 0;
+    let rotZ = 0;
+    let flipDeg = 0;
+
+    const restY = 120; // Natural resting Y position
+    const springK = 0.075;
+    const damping = 0.88;
+
+    const getAnchorPoint = () => {
+      const rect = lanyardContainer.getBoundingClientRect();
+      return { x: rect.width / 2, y: 14 };
+    };
+
+    const updateLanyardPhysics = () => {
+      if (!isDragging) {
+        // Spring physics pull back to center rest position
+        const forceX = (0 - cardX) * springK;
+        const forceY = (restY - cardY) * springK;
+
+        velX = (velX + forceX) * damping;
+        velY = (velY + forceY) * damping;
+
+        cardX += velX;
+        cardY += velY;
+
+        // Realistic pendulum sway
+        rotZ = (cardX / 12) + (velX * 0.8);
+      } else {
+        // Direct pointer tracking with easing
+        velX = (targetX - cardX) * 0.45;
+        velY = (targetY - cardY) * 0.45;
+        cardX += velX;
+        cardY += velY;
+        rotZ = (cardX / 10);
       }
-      return;
-    }
 
-    if (!wrapper) return;
-    const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-    const targetProgress = count > 1 ? clampedIdx / (count - 1) : 0;
-    const rect = wrapper.getBoundingClientRect();
-    const wrapperDocTop = rect.top + window.scrollY;
-    const stickyTop = 4.2 * 16;
-    const targetScrollY = wrapperDocTop - stickyTop + (targetProgress * scrollableDistance);
+      // Apply 3D matrix transform to the card
+      idCard.style.transform = `translate3d(${cardX}px, ${cardY - restY}px, 0px) rotateZ(${rotZ}deg) rotateY(${flipDeg}deg)`;
 
-    window.scrollTo({
-      top: targetScrollY,
-      behavior: 'smooth'
-    });
-  }
+      // Draw dynamic hanging cable curve (Quadratic Bezier)
+      const anchor = getAnchorPoint();
+      const cardRect = idCard.getBoundingClientRect();
+      const contRect = lanyardContainer.getBoundingClientRect();
 
-  function getActiveIndex() {
-    const text = currentNumEl ? currentNumEl.textContent : '1';
-    return Math.max(0, parseInt(text, 10) - 1);
-  }
+      const cardTopX = (cardRect.left - contRect.left) + cardRect.width / 2;
+      const cardTopY = (cardRect.top - contRect.top) + 8;
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      scrollToIndex(getActiveIndex() - 1);
-    });
-  }
+      const midX = (anchor.x + cardTopX) / 2;
+      const midY = (anchor.y + cardTopY) / 2 + 10;
 
-  if (nextBtn) {
-    nextBtn.addEventListener('click', () => {
-      scrollToIndex(getActiveIndex() + 1);
-    });
-  }
+      lanyardPath.setAttribute('d', `M ${anchor.x},${anchor.y} Q ${midX},${midY} ${cardTopX},${cardTopY}`);
+      clipCircle.setAttribute('cx', cardTopX);
+      clipCircle.setAttribute('cy', cardTopY);
 
-  // Wheel Assist while inside the pinned projects showcase
-  if (sticky) {
-    sticky.addEventListener('wheel', (e) => {
-      if (!isDesktop() || !wrapper) return;
-      const wrapperRect = wrapper.getBoundingClientRect();
-      const stickyTop = 4.2 * 16;
-      const scrollableDistance = wrapper.offsetHeight - window.innerHeight;
-      const scrolledDistance = stickyTop - wrapperRect.top;
+      requestAnimationFrame(updateLanyardPhysics);
+    };
 
-      // When pinned or at the boundary:
-      if (scrolledDistance >= -5 && scrolledDistance <= scrollableDistance + 5) {
-        // At the very end scrolling down: let natural page scroll continue down into achievements
-        if (scrolledDistance >= scrollableDistance - 5 && e.deltaY > 0) return;
-        // At the very start scrolling up: let natural page scroll continue up to architecture lab
-        if (scrolledDistance <= 5 && e.deltaY < 0) return;
-
-        // Drive the window scroll smoothly to advance the pinned horizontal track
-        e.preventDefault();
-        window.scrollBy({ top: e.deltaY * 0.9, behavior: 'auto' });
-      }
-    }, { passive: false });
-  }
-
-  // Drag to scroll on desktop
-  let isDragging = false;
-  let dragStartX = 0;
-  let dragStartScrollY = 0;
-
-  if (track) {
-    track.addEventListener('mousedown', (e) => {
-      if (!isDesktop()) return;
-      if (e.target.closest('a, button, input')) return;
+    // Mouse drag interaction
+    idCard.addEventListener('mousedown', (e) => {
       isDragging = true;
-      dragStartX = e.pageX;
-      dragStartScrollY = window.scrollY;
-      track.style.cursor = 'grabbing';
-      track.style.userSelect = 'none';
+      const contRect = lanyardContainer.getBoundingClientRect();
+      targetX = e.clientX - contRect.left - contRect.width / 2;
+      targetY = e.clientY - contRect.top;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const contRect = lanyardContainer.getBoundingClientRect();
+      targetX = Math.max(-190, Math.min(190, e.clientX - contRect.left - contRect.width / 2));
+      targetY = Math.max(80, Math.min(270, e.clientY - contRect.top));
     });
 
     window.addEventListener('mouseup', () => {
       if (isDragging) {
         isDragging = false;
-        track.style.cursor = '';
-        track.style.userSelect = '';
+        velY += 10; // Elastic spring snap bounce on release
       }
     });
 
-    window.addEventListener('mousemove', (e) => {
+    // Double-click energetic bounce & 3D flip
+    idCard.addEventListener('dblclick', () => {
+      velY -= 28; // Energetic upward bounce
+      flipDeg = (flipDeg === 0 ? 180 : 0);
+    });
+
+    // Touch support for mobile devices
+    idCard.addEventListener('touchstart', (e) => {
+      isDragging = true;
+      const touch = e.touches[0];
+      const contRect = lanyardContainer.getBoundingClientRect();
+      targetX = touch.clientX - contRect.left - contRect.width / 2;
+      targetY = touch.clientY - contRect.top;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
       if (!isDragging) return;
-      e.preventDefault();
-      const diffX = e.pageX - dragStartX;
-      window.scrollTo({
-        top: dragStartScrollY - diffX * 1.5,
-        behavior: 'auto'
-      });
+      const touch = e.touches[0];
+      const contRect = lanyardContainer.getBoundingClientRect();
+      targetX = Math.max(-180, Math.min(180, touch.clientX - contRect.left - contRect.width / 2));
+      targetY = Math.max(80, Math.min(270, touch.clientY - contRect.top));
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      if (isDragging) {
+        isDragging = false;
+        velY += 10;
+      }
     });
-  }
 
-  // Keyboard navigation when projects are in view
-  window.addEventListener('keydown', (e) => {
-    if (!wrapper) return;
-    const rect = wrapper.getBoundingClientRect();
-    const isInView = rect.top <= window.innerHeight && rect.bottom >= 0;
-    if (!isInView) return;
-
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      if (rect.top <= 100 && rect.bottom >= window.innerHeight) {
-        const cur = getActiveIndex();
-        const total = getVisibleCards().length;
-        if (cur < total - 1) {
-          e.preventDefault();
-          scrollToIndex(cur + 1);
-        }
-      }
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      if (rect.top <= 100 && rect.bottom >= window.innerHeight) {
-        const cur = getActiveIndex();
-        if (cur > 0) {
-          e.preventDefault();
-          scrollToIndex(cur - 1);
-        }
-      }
-    }
-  });
-
-  // Mobile horizontal scroll listener
-  if (track) {
-    track.addEventListener('scroll', () => {
-      if (!isDesktop()) {
-        updateShowcase();
+    // Scroll inertia on lanyard
+    let lastScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const currentScrollY = window.scrollY;
+      const delta = currentScrollY - lastScrollY;
+      lastScrollY = currentScrollY;
+      if (!isDragging && Math.abs(delta) > 2) {
+        velY += Math.max(-15, Math.min(15, delta * 0.4));
       }
     }, { passive: true });
+
+    requestAnimationFrame(updateLanyardPhysics);
   }
 
-  // Filter Buttons Logic
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
 
-      const filterValue = btn.getAttribute('data-filter');
+  /* ── 6. 3D WORKSTATION (UNFOLDING LAPTOP ON SCROLL) ──────────── */
+  const laptopSection = document.getElementById('workstation');
+  const laptopLid = document.getElementById('laptop-lid');
 
-      projectCards.forEach(card => {
+  if (laptopSection && laptopLid) {
+    const handleLaptopScroll = () => {
+      const rect = laptopSection.getBoundingClientRect();
+      const windowHeight = window.innerHeight;
+
+      // Calculate progress of workstation section through viewport (0 to 1)
+      const startTrigger = windowHeight * 0.85;
+      const endTrigger = windowHeight * 0.2;
+
+      let progress = (startTrigger - rect.top) / (startTrigger - endTrigger);
+      progress = Math.max(0, Math.min(1, progress));
+
+      // Map progress to lid angle (0deg closed to 110deg open)
+      const angle = progress * 110;
+      laptopLid.style.transform = `rotateX(${angle.toFixed(1)}deg)`;
+
+      // When lid is open > 65deg, screen is fully active
+      if (angle > 65) {
+        laptopLid.classList.add('screen-active');
+      } else {
+        laptopLid.classList.remove('screen-active');
+      }
+    };
+
+    window.addEventListener('scroll', handleLaptopScroll, { passive: true });
+    handleLaptopScroll();
+  }
+
+
+  /* ── 7. PROJECT FILTERING CONTROLLER ─────────────────────────── */
+  const filterTabs = document.querySelectorAll('.filter-tab');
+  const projectCards = document.querySelectorAll('.browser-project-card');
+  const projCounter = document.getElementById('proj-counter');
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      filterTabs.forEach((t) => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const filter = tab.getAttribute('data-filter');
+      let visibleCount = 0;
+
+      projectCards.forEach((card) => {
         const category = card.getAttribute('data-category') || '';
-        if (filterValue === 'all' || category.includes(filterValue)) {
-          card.style.display = '';
+        if (filter === 'all' || category.includes(filter)) {
+          card.style.display = 'grid';
           setTimeout(() => {
             card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
           }, 30);
+          visibleCount++;
         } else {
           card.style.opacity = '0';
-          card.classList.remove('is-active-project');
-          card.style.display = 'none';
+          card.style.transform = 'translateY(16px)';
+          setTimeout(() => {
+            card.style.display = 'none';
+          }, 250);
         }
       });
 
-      updateWrapperHeight();
-      scrollToIndex(0);
-      setTimeout(updateShowcase, 60);
-    });
-  });
-
-  // 3D Card Hover Perspective (Only active card tilts on desktop)
-  if (!isTouch) {
-    projectCards.forEach(card => {
-      card.addEventListener('mousemove', (e) => {
-        if (!card.classList.contains('is-active-project') && isDesktop()) return;
-        const rect = card.getBoundingClientRect();
-        const cardX = e.clientX - rect.left;
-        const cardY = e.clientY - rect.top;
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-
-        const deltaX = (cardX - centerX) / centerX;
-        const deltaY = (cardY - centerY) / centerY;
-
-        const rotX = -deltaY * 6;
-        const rotY = deltaX * 8;
-
-        card.style.transform = `perspective(1200px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translateZ(10px) scale3d(1.02, 1.02, 1.02)`;
-      });
-
-      card.addEventListener('mouseleave', () => {
-        if (card.classList.contains('is-active-project')) {
-          card.style.transform = 'scale(1) translateZ(0)';
-        } else {
-          card.style.transform = '';
-        }
-      });
-    });
-  }
-
-  // Initial setup call
-  updateWrapperHeight();
-  updateShowcase();
-
-
-  /* ── 11. STATS COUNTER ANIMATION ────────────────────────────── */
-  const statValues = document.querySelectorAll('.stat span');
-  const counterObserver = new IntersectionObserver((entries, obs) => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      const el  = entry.target;
-      const raw = el.textContent.trim();
-      const num = parseFloat(raw);
-      if (isNaN(num)) return;
-      const isFloat   = raw.includes('.');
-      const suffix    = raw.replace(/[\d.]/g, '');
-      const dur       = 1200;
-      const startTime = performance.now();
-      function animate(now) {
-        const p = Math.min((now - startTime) / dur, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = (isFloat ? (num * eased).toFixed(1) : Math.round(num * eased)) + suffix;
-        if (p < 1) requestAnimationFrame(animate);
-      }
-      requestAnimationFrame(animate);
-      obs.unobserve(el);
-    });
-  }, { threshold: 0.5 });
-
-  statValues.forEach(v => counterObserver.observe(v));
-
-
-  /* ── 12. IMAGE LIGHTBOX ──────────────────────────────────────── */
-  const lbOverlay  = document.getElementById('lightbox-overlay');
-  const lbImg      = document.getElementById('lightbox-img');
-  const lbCaption  = document.getElementById('lightbox-caption');
-  const lbBackBtn  = document.getElementById('lightbox-back-btn');
-
-  let lbCloseTimer = null;
-  const CLOSE_DURATION = 380;
-
-  function openLightbox(src, alt) {
-    if (!lbImg || !lbOverlay) return;
-    lbImg.src = src;
-    lbImg.alt = alt || 'Certificate preview';
-    if (lbCaption) lbCaption.textContent = alt || 'Preview';
-
-    document.body.classList.add('lb-open');
-    lbOverlay.classList.remove('closing');
-    lbOverlay.classList.add('open');
-  }
-
-  function closeLightbox() {
-    if (lbCloseTimer || !lbOverlay) return;
-    lbOverlay.classList.add('closing');
-    lbOverlay.classList.remove('open');
-    document.body.classList.remove('lb-open');
-
-    lbCloseTimer = setTimeout(() => {
-      lbOverlay.classList.remove('closing');
-      if (lbImg) lbImg.src = '';
-      if (lbCaption) lbCaption.textContent = '';
-      lbCloseTimer = null;
-    }, CLOSE_DURATION);
-  }
-
-  document.querySelectorAll('.dummy-img-wide').forEach(wrap => {
-    wrap.addEventListener('click', () => {
-      const img = wrap.querySelector('img');
-      if (img) openLightbox(img.src, img.alt);
-    });
-  });
-
-  document.querySelectorAll('.lightbox-link').forEach(link => {
-    link.addEventListener('click', (e) => {
-      e.preventDefault();
-      const src = link.getAttribute('data-img');
-      const alt = link.getAttribute('data-alt') || '';
-      if (src) openLightbox(src, alt);
-    });
-  });
-
-  if (lbBackBtn) lbBackBtn.addEventListener('click', closeLightbox);
-
-  if (lbOverlay) {
-    lbOverlay.addEventListener('click', e => {
-      if (e.target === lbOverlay) closeLightbox();
-    });
-  }
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && lbOverlay && lbOverlay.classList.contains('open')) {
-      closeLightbox();
-    }
-  });
-
-
-  /* ── 13. HUD TOAST & 1-CLICK COPY ──────────────────────────── */
-  const hudToast = document.getElementById('hud-toast');
-  let toastTimer = null;
-
-  function showToast(message, icon = 'fa-check-circle') {
-    if (!hudToast) return;
-    clearTimeout(toastTimer);
-    hudToast.innerHTML = `<i class="fas ${icon}" style="color: #00ff9d;"></i> ${message}`;
-    hudToast.classList.add('visible');
-    toastTimer = setTimeout(() => {
-      hudToast.classList.remove('visible');
-    }, 2400);
-  }
-
-  function copyText(text, label) {
-    const successMsg = label || `Copied: ${text}`;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast(successMsg);
-      }).catch(() => {
-        fallbackCopy(text, successMsg);
-      });
-    } else {
-      fallbackCopy(text, successMsg);
-    }
-  }
-
-  function fallbackCopy(text, successMsg) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast(successMsg);
-    } catch (e) {
-      showToast('Could not copy', 'fa-times-circle');
-    }
-    document.body.removeChild(ta);
-  }
-
-  document.querySelectorAll('.contact-copy-btn, .contact-copy-link').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      const text = btn.getAttribute('data-copy');
-      if (text) {
-        if (btn.classList.contains('contact-copy-btn')) {
-          e.preventDefault();
-        }
-        copyText(text, `Copied to clipboard: ${text}`);
+      if (projCounter) {
+        const total = projectCards.length;
+        const countStr = visibleCount < 10 ? `0${visibleCount}` : `${visibleCount}`;
+        const totalStr = total < 10 ? `0${total}` : `${total}`;
+        projCounter.textContent = `${countStr} / ${totalStr} PRODUCTION BUILDS`;
       }
     });
   });
 
 
-  /* ── 14. INTERACTIVE ARCHITECTURE & ALGORITHM LAB ─────────── */
-  const labTabs = document.querySelectorAll('.lab-tab-btn');
-  const labPanels = {
-    rag: document.getElementById('lab-panel-rag'),
-    sdas: document.getElementById('lab-panel-sdas'),
-    score: document.getElementById('lab-panel-score')
+  /* ── 8. PILLARS TAB SELECTOR ─────────────────────────────────── */
+  const pillarBtns = document.querySelectorAll('.pillar-tab-btn');
+  const pillarContentDisplay = document.getElementById('pillar-content');
+
+  const pillarData = {
+    ai: {
+      title: 'GenAI, RAG Architectures & Autonomous Agents',
+      badge: 'CORE DISCIPLINE',
+      desc: 'Architecting production-grade retrieval augmented generation engines, multi-tiered query routing, vector database indexing, and deterministic solver fallbacks with sub-5ms latencies.',
+      tags: ['5-Tier Hybrid RAG', 'LangChain • LlamaIndex', 'Vector Search', 'Deterministic Solvers', 'Python • FastAPI'],
+    },
+    systems: {
+      title: 'Operating Systems, Algorithms & CPU Scheduling',
+      badge: 'LOW-LEVEL ARCHITECTURE',
+      desc: 'Author of the SDAS CPU scheduling algorithm. Researching process queue optimization, reducing context-switch overheads by ~38%, and building memory-efficient native C/C++ simulations.',
+      tags: ['SDAS CPU Scheduler', 'Context Switch Optimization', 'C / C++', 'POSIX Threads', 'Algorithmic Proofs'],
+    },
+    fullstack: {
+      title: 'Modern Full-Stack & Low-Latency API Services',
+      badge: 'HIGH-SCALE CRAFT',
+      desc: 'Shipping enterprise ERP workflows and high-concurrency web services with Next.js 16, TypeScript, FastAPI microservices, and relational schema optimization.',
+      tags: ['Next.js 16 • React', 'TypeScript', 'FastAPI • Flask', 'MySQL & Prisma ORM', 'Docker'],
+    },
   };
 
-  function activateLabTab(tabKey) {
-    labTabs.forEach(t => {
-      t.classList.toggle('active', t.getAttribute('data-lab') === tabKey);
-    });
-    Object.keys(labPanels).forEach(k => {
-      if (labPanels[k]) {
-        labPanels[k].classList.toggle('active', k === tabKey);
-      }
-    });
-  }
-
-  labTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const target = tab.getAttribute('data-lab');
-      activateLabTab(target);
-    });
-  });
-
-  // PRAVIX RAG Simulator Logic
-  const ragSlider = document.getElementById('lab-rag-slider');
-  const ragCandidatesText = document.getElementById('lab-rag-candidates');
-  const ragSavingsText = document.getElementById('lab-rag-savings');
-  const tierValCache = document.getElementById('tier-val-cache');
-  const tierValSolver = document.getElementById('tier-val-solver');
-  const tierValRag = document.getElementById('tier-val-rag');
-  const tierValLlm = document.getElementById('tier-val-llm');
-
-  function updateRAGSim(candidates) {
-    const num = parseInt(candidates, 10);
-    if (ragCandidatesText) {
-      ragCandidatesText.textContent = `${num.toLocaleString()} candidates / day`;
-    }
-    const callsPerMonth = num * 25 * 30; // 25 technical queries per mock session
-    const pureLLMCost = callsPerMonth * 0.0035;
-    const pravixCost = pureLLMCost * 0.292;
-    const savings = pureLLMCost - pravixCost;
-    if (ragSavingsText) {
-      ragSavingsText.textContent = `$${Math.round(savings).toLocaleString()}`;
-    }
-
-    const cachePct = Math.min(38, Math.round(20 + (num / 120)));
-    const solverPct = Math.min(48, Math.round(35 + (num / 200)));
-    const ragPct = 20;
-    const llmPct = Math.max(4, 100 - cachePct - solverPct - ragPct);
-
-    if (tierValCache) tierValCache.textContent = `${cachePct}%`;
-    if (tierValSolver) tierValSolver.textContent = `${solverPct}%`;
-    if (tierValRag) tierValRag.textContent = `${ragPct}%`;
-    if (tierValLlm) tierValLlm.textContent = `${llmPct}%`;
-  }
-
-  if (ragSlider) {
-    ragSlider.addEventListener('input', (e) => {
-      updateRAGSim(e.target.value);
-    });
-  }
-
-  // SDAS Benchmark Controls
-  const sdasProfileBtns = document.querySelectorAll('.sdas-profile-btn');
-  const sdasValFcfs = document.getElementById('sdas-val-fcfs');
-  const sdasBarFcfs = document.getElementById('sdas-bar-fcfs');
-  const sdasValRr   = document.getElementById('sdas-val-rr');
-  const sdasBarRr   = document.getElementById('sdas-bar-rr');
-  const sdasValSjf  = document.getElementById('sdas-val-sjf');
-  const sdasBarSjf  = document.getElementById('sdas-bar-sjf');
-  const sdasValSdas = document.getElementById('sdas-val-sdas');
-  const sdasBarSdas = document.getElementById('sdas-bar-sdas');
-
-  function setSDASProfile(profile) {
-    sdasProfileBtns.forEach(btn => {
-      btn.classList.toggle('active', btn.getAttribute('data-profile') === profile);
-    });
-    if (profile === 'poisson') {
-      if (sdasValFcfs) sdasValFcfs.textContent = '52.4 ms wait';
-      if (sdasBarFcfs) sdasBarFcfs.style.width = '88%';
-      if (sdasValRr)   sdasValRr.textContent   = '34.8 ms wait';
-      if (sdasBarRr)   sdasBarRr.style.width   = '58%';
-      if (sdasValSjf)  sdasValSjf.textContent  = '29.1 ms wait';
-      if (sdasBarSjf)  sdasBarSjf.style.width  = '48%';
-      if (sdasValSdas) sdasValSdas.textContent = '16.4 ms wait (-43%)';
-      if (sdasBarSdas) sdasBarSdas.style.width = '27%';
-    } else {
-      if (sdasValFcfs) sdasValFcfs.textContent = '118.2 ms wait';
-      if (sdasBarFcfs) sdasBarFcfs.style.width = '98%';
-      if (sdasValRr)   sdasValRr.textContent   = '62.4 ms wait';
-      if (sdasBarRr)   sdasBarRr.style.width   = '55%';
-      if (sdasValSjf)  sdasValSjf.textContent  = '49.0 ms wait';
-      if (sdasBarSjf)  sdasBarSjf.style.width  = '42%';
-      if (sdasValSdas) sdasValSdas.textContent = '24.1 ms wait (-51%)';
-      if (sdasBarSdas) sdasBarSdas.style.width = '21%';
-    }
-  }
-
-  sdasProfileBtns.forEach(btn => {
+  pillarBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const p = btn.getAttribute('data-profile');
-      setSDASProfile(p);
+      pillarBtns.forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const pillarKey = btn.getAttribute('data-pillar');
+      const data = pillarData[pillarKey];
+      if (!data || !pillarContentDisplay) return;
+
+      pillarContentDisplay.innerHTML = `
+        <div class="pillar-panel active" style="opacity: 0; transform: translateY(8px); transition: all 0.3s ease;">
+          <div class="pillar-panel-title">
+            <h4>${data.title}</h4>
+            <span class="core-discipline-tag font-mono">${data.badge}</span>
+          </div>
+          <p>${data.desc}</p>
+          <div class="pillar-tags">
+            ${data.tags.map((t) => `<span class="tag font-mono">&bull; ${t}</span>`).join('')}
+          </div>
+        </div>
+      `;
+
+      setTimeout(() => {
+        const panel = pillarContentDisplay.querySelector('.pillar-panel');
+        if (panel) {
+          panel.style.opacity = '1';
+          panel.style.transform = 'translateY(0)';
+        }
+      }, 30);
     });
   });
 
-  // Direct trigger buttons from project cards
-  document.querySelectorAll('.launch-lab-rag').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activateLabTab('rag');
+
+  /* ── 9. CLIPBOARD COPY TOAST ─────────────────────────────────── */
+  const hudToast = document.getElementById('hud-toast');
+  const toastMsg = document.getElementById('toast-msg');
+  let toastTimer = null;
+
+  const showToast = (message) => {
+    if (!hudToast) return;
+    if (toastMsg) toastMsg.textContent = message;
+    hudToast.classList.add('active');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => hudToast.classList.remove('active'), 2400);
+  };
+
+  // Copy email & phone buttons
+  const copyEmailBtn = document.getElementById('copy-email-btn');
+  if (copyEmailBtn) {
+    copyEmailBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const email = copyEmailBtn.getAttribute('data-copy');
+      navigator.clipboard.writeText(email).then(() => {
+        showToast('Email address copied to clipboard!');
+      });
     });
-  });
-  document.querySelectorAll('.launch-lab-sdas').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activateLabTab('sdas');
+  }
+
+  const copyPhoneBtn = document.getElementById('copy-phone-btn');
+  if (copyPhoneBtn) {
+    copyPhoneBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const phone = copyPhoneBtn.getAttribute('data-copy');
+      navigator.clipboard.writeText(phone).then(() => {
+        showToast('Phone number copied to clipboard!');
+      });
     });
-  });
+  }
 
 });

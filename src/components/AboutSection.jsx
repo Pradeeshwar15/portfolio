@@ -13,71 +13,60 @@ export default function AboutSection() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.55 }}
+        transition={{ duration: 0.5 }}
       >
-        <span className="section-badge font-mono">&bull; ABOUT &amp; PHILOSOPHY</span>
+        <span className="section-badge font-mono">About Me</span>
         <h2 className="section-main-title">
           Driven by curiosity,
           <br />
           engineered with precision.
         </h2>
         <p className="section-subtitle-text">
-          A Computer Science Engineering undergraduate and software engineer based in Tamil Nadu, India. I bridge
-          rigorous systems fundamentals with expressive, production-ready AI/ML craft and scalable full-stack
-          applications.
+          A Computer Science Engineering undergraduate and software engineer based in Tamil Nadu, India. I combine
+          strong systems fundamentals with production-ready AI/ML and full-stack software craft.
         </p>
       </motion.div>
 
       <div className="about-grid">
         <motion.div
           className="terminal-card glass-panel"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55 }}
+          transition={{ duration: 0.5 }}
         >
-          <div className="terminal-card-header font-mono">
-            <div className="terminal-dots">
-              <span className="control-dot dot-red" />
-              <span className="control-dot dot-yellow" />
-              <span className="control-dot dot-green" />
-              <span className="terminal-file-name">sys://identity/pradeeshwar_s.md</span>
+          <div>
+            <h3 className="pillars-title" style={{ marginBottom: '1rem' }}>
+              Background &amp; Engineering Focus
+            </h3>
+            <div className="terminal-body" style={{ padding: '0 0 1.25rem 0' }}>
+              <p className="term-p">
+                My journey in computer science started with understanding how systems work beneath the surface — how
+                operating systems schedule CPU tasks, how deterministic solvers avoid unnecessary compute, and how
+                databases scale cleanly.
+              </p>
+              <p className="term-p">
+                Currently pursuing my{' '}
+                <strong>
+                  B.E. in Computer Science &amp; Engineering at Adhi College of Engineering and Technology (8.5 CGPA)
+                </strong>
+                , building real-world platforms spanning 5-Tier Hybrid RAG engines, ERP workflows, and computer vision
+                web apps.
+              </p>
             </div>
-            <span className="terminal-status-online font-mono">&bull; STATUS: ONLINE</span>
-          </div>
-
-          <div className="terminal-body font-mono">
-            <p className="term-p">
-              My journey in computer science started with understanding what happens behind the screen: how operating
-              systems schedule CPU tasks across competing processes, how deterministic solvers bypass compute
-              bottlenecks, and how relational engines execute queries at scale.
-            </p>
-            <p className="term-p">
-              Currently pursuing my{' '}
-              <strong>
-                Bachelor of Engineering in Computer Science &amp; Engineering at Adhi College of Engineering and
-                Technology (8.5 CGPA)
-              </strong>
-              . I develop software with a deep appreciation for foundational systems architecture, transitioning
-              abstract concepts into resilient digital platforms.
-            </p>
-            <p className="term-p">
-              Today, that technical base powers production-ready platforms — including custom 5-Tier Hybrid RAG engines,
-              enterprise ERP workflows, and computer vision civic portals.
-            </p>
           </div>
 
           <div className="terminal-footer-strip">
             <div className="terminal-meta-col">
               <span className="meta-label font-mono">
-                <i className="fas fa-university" /> INSTITUTION
+                <i className="fas fa-university" /> Institution
               </span>
               <strong className="meta-val">{PROFILE.institution}</strong>
               <span className="meta-sub font-mono">{PROFILE.degree}</span>
             </div>
             <div className="terminal-meta-col">
               <span className="meta-label font-mono">
-                <i className="fas fa-map-marker-alt" /> LOCATION BASE
+                <i className="fas fa-map-marker-alt" /> Location
               </span>
               <strong className="meta-val">{PROFILE.location}</strong>
               <span className="meta-sub font-mono">{PROFILE.timezone}</span>
@@ -87,18 +76,12 @@ export default function AboutSection() {
 
         <motion.div
           className="about-sidebar-col"
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
+          transition={{ duration: 0.5, delay: 0.08 }}
         >
           <div className="identity-badge-card glass-panel">
-            <div className="badge-card-top font-mono">
-              <span>
-                <i className="fas fa-id-badge text-emerald" /> ID_CARD // PS-2026
-              </span>
-              <span className="text-emerald">&bull; AVAILABLE</span>
-            </div>
             <div className="badge-card-profile">
               <img
                 src={PROFILE.avatarUrl}
@@ -110,7 +93,9 @@ export default function AboutSection() {
               />
               <div className="badge-profile-info">
                 <h3>{PROFILE.name}</h3>
-                <p className="font-mono text-emerald">AI/ML &amp; Systems Developer</p>
+                <p className="font-mono text-emerald" style={{ fontSize: '0.82rem' }}>
+                  AI/ML &amp; Software Engineer
+                </p>
                 <div className="badge-social-links">
                   <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
                     <i className="fab fa-github" /> GitHub
@@ -128,7 +113,7 @@ export default function AboutSection() {
 
           <div className="verified-metrics-card glass-panel">
             <div className="metrics-card-header font-mono">
-              <i className="fas fa-check-circle text-emerald" /> VERIFIED IMPACT METRICS
+              <i className="fas fa-chart-line text-emerald" /> Key Highlights
             </div>
             <div className="metrics-2x2-grid">
               {IMPACT_METRICS.map((m) => (
@@ -147,14 +132,12 @@ export default function AboutSection() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55 }}
+        transition={{ duration: 0.5 }}
       >
         <div className="pillars-header">
           <div>
-            <h3 className="pillars-title">
-              <i className="fas fa-cubes text-emerald" /> Core Engineering Pillars
-            </h3>
-            <p className="pillars-sub font-mono">Key disciplines practiced across daily development</p>
+            <h3 className="pillars-title">Core Focus Areas</h3>
+            <p className="pillars-sub font-mono">Primary disciplines I build with</p>
           </div>
           <div className="pillar-tabs-control">
             {PILLAR_TABS.map((tab) => (
@@ -188,7 +171,7 @@ export default function AboutSection() {
               <div className="pillar-tags">
                 {currentPillar.tags.map((tag) => (
                   <span key={tag} className="tag font-mono">
-                    &bull; {tag}
+                    {tag}
                   </span>
                 ))}
               </div>
@@ -202,19 +185,14 @@ export default function AboutSection() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.55 }}
+        transition={{ duration: 0.5 }}
       >
         <div className="trajectory-header">
-          <div className="trajectory-header-left">
-            <i className="fas fa-compass text-emerald" />
-            <div>
-              <h3 className="trajectory-title">Engineering Trajectory</h3>
-              <p className="trajectory-sub font-mono">
-                Chronological growth from academic foundations to high-scale delivery
-              </p>
-            </div>
+          <div>
+            <h3 className="trajectory-title">Engineering Journey</h3>
+            <p className="trajectory-sub font-mono">Progression from fundamentals to production AI builds</p>
           </div>
-          <span className="trajectory-timeline-tag font-mono">2022 &mdash; PRESENT &amp; BEYOND</span>
+          <span className="trajectory-timeline-tag font-mono">2023 &mdash; Present</span>
         </div>
 
         <div className="trajectory-phases-grid">
@@ -227,11 +205,9 @@ export default function AboutSection() {
                 </div>
                 <h4 className="phase-title">{phase.title}</h4>
                 <span className="phase-loc font-mono">{phase.location}</span>
-                <p className="phase-desc">{phase.desc}</p>
-              </div>
-              <div className={`phase-check font-mono ${phase.active ? 'text-cyan' : ''}`}>
-                <i className={phase.active ? 'fas fa-circle-notch fa-spin' : 'fas fa-check-circle text-emerald'} />{' '}
-                {phase.milestone}
+                <p className="phase-desc" style={{ marginBottom: 0 }}>
+                  {phase.desc}
+                </p>
               </div>
             </div>
           ))}

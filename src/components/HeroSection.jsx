@@ -268,12 +268,6 @@ export default function HeroSection() {
                 <div className="card-lanyard-slot" />
                 <div className="card-magstripe" />
                 <div className="card-back-body">
-                  <div className="card-chip-back">
-                    <div className="chip-graphic">
-                      <span className="chip-wire" />
-                    </div>
-                    <span className="card-back-serial">SEC-AUTH // 0x7E3F</span>
-                  </div>
                   <div className="card-back-univ">
                     <strong>ADHI COLLEGE OF ENG &amp; TECH</strong>
                     <span>B.E. Computer Science &amp; Eng</span>
@@ -294,7 +288,7 @@ export default function HeroSection() {
                       <i className="fab fa-linkedin" />
                       <span>LINKEDIN</span>
                     </a>
-                    <span className="card-security-seal">&bull; VERIFIED TALENT &bull;</span>
+                    <span className="card-security-seal">&bull; OPEN TO WORK &bull;</span>
                   </div>
                 </div>
               </div>

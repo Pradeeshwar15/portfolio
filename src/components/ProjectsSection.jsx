@@ -4,7 +4,7 @@ import { PROJECTS } from '../data/portfolioData';
 
 const FILTERS = [
   { key: 'all', label: 'All Projects' },
-  { key: 'ai', label: 'AI / ML & GenAI' },
+  { key: 'ai', label: 'AI / ML' },
   { key: 'web', label: 'Full-Stack' },
   { key: 'iot', label: 'Systems & IoT' },
 ];
@@ -27,23 +27,19 @@ export default function ProjectsSection({ onInspectProject }) {
     return PROJECTS.filter((p) => p.categories.includes(activeFilter));
   }, [activeFilter]);
 
-  const countLabel = String(visibleProjects.length).padStart(2, '0');
-  const totalLabel = String(PROJECTS.length).padStart(2, '0');
-
   return (
     <section id="projects" className="projects-section">
       <div className="projects-section-header">
         <div>
-          <span className="section-badge font-mono">&bull; SELECTED WORK</span>
+          <span className="section-badge font-mono">Selected Work</span>
           <h2 className="section-main-title">Things I&apos;ve Built.</h2>
           <p className="section-subtitle-text">
-            A curated showcase of production web applications, AI platforms, and full-stack systems engineered with
-            modern workflows.
+            Production AI systems, web applications, and engineering tools built from scratch.
           </p>
         </div>
         <div className="projects-count-pill font-mono">
           <span>
-            {countLabel} / {totalLabel} PRODUCTION BUILDS
+            {visibleProjects.length} of {PROJECTS.length} Projects
           </span>
         </div>
       </div>
@@ -56,7 +52,7 @@ export default function ProjectsSection({ onInspectProject }) {
             className={`filter-tab ${activeFilter === f.key ? 'active' : ''}`}
             onClick={() => setActiveFilter(f.key)}
           >
-            {f.label} ({String(counts[f.key]).padStart(2, '0')})
+            {f.label} ({counts[f.key]})
           </button>
         ))}
       </div>
@@ -68,28 +64,21 @@ export default function ProjectsSection({ onInspectProject }) {
               layout
               key={project.id}
               className="browser-project-card glass-panel"
-              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.97 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             >
               <div className="project-info-col">
                 <div>
                   <div className="project-status-row font-mono">
                     <span className="badge-featured font-mono">{project.badgeText}</span>
-                    <span className="badge-year font-mono">&bull; {project.year}</span>
+                    <span className="badge-year font-mono">{project.year}</span>
                   </div>
-                  <span className="project-category-label font-mono">{project.categoryLabel}</span>
-                  <h3 className="project-title">{project.title}</h3>
+                  <h3 className="project-title" style={{ marginTop: '0.35rem' }}>
+                    {project.title}
+                  </h3>
                   <p className="project-description">{project.description}</p>
-
-                  <div className="project-plus-features">
-                    {project.plusFeatures.map((feat) => (
-                      <span key={feat} className="plus-pill font-mono">
-                        <strong className="text-emerald">+</strong> {feat}
-                      </span>
-                    ))}
-                  </div>
 
                   <div className="project-tech-tags font-mono">
                     {project.techStack.map((tech) => (
@@ -105,21 +94,9 @@ export default function ProjectsSection({ onInspectProject }) {
                     rel="noopener noreferrer"
                     className="btn-action-primary"
                   >
+                    <i className="fab fa-github" />
                     <span>{project.primaryAction.label}</span>
-                    <i className="fas fa-arrow-up-right-from-square" />
                   </a>
-
-                  {project.secondaryAction && (
-                    <a
-                      href={project.secondaryAction.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-action-secondary"
-                    >
-                      <i className="fab fa-github" />
-                      <span>{project.secondaryAction.label}</span>
-                    </a>
-                  )}
 
                   <button
                     type="button"
@@ -127,7 +104,7 @@ export default function ProjectsSection({ onInspectProject }) {
                     onClick={() => onInspectProject(project)}
                   >
                     <i className="fas fa-expand-alt text-emerald" />
-                    <span>Inspect Build</span>
+                    <span>Preview</span>
                   </button>
                 </div>
               </div>
@@ -155,9 +132,7 @@ export default function ProjectsSection({ onInspectProject }) {
                 </div>
                 <div className="browser-screenshot-viewport">
                   <img src={project.image} alt={project.title} loading="lazy" />
-                  <span className="browser-inspect-hint">
-                    <i className="fas fa-search-plus" /> Click to inspect
-                  </span>
+                  <span className="browser-inspect-hint">Click to enlarge</span>
                 </div>
               </div>
             </motion.article>

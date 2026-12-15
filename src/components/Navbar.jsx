@@ -2,7 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { motion, useScroll } from 'framer-motion';
 import { NAV_LINKS, PROFILE } from '../data/portfolioData';
 
-export default function Navbar({ onOpenCommandPalette }) {
+export default function Navbar() {
   const [activeId, setActiveId] = useState('home');
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -58,11 +58,9 @@ export default function Navbar({ onOpenCommandPalette }) {
                 }}
               />
             </div>
-            <div className="nav-identity font-mono">
+            <div className="nav-identity">
               <span className="nav-name">{PROFILE.name}</span>
-              <span className="nav-sub">
-                <span className="status-dot-emerald" /> {PROFILE.version}
-              </span>
+              <span className="nav-sub">{PROFILE.subtitle}</span>
             </div>
           </div>
 
@@ -91,16 +89,6 @@ export default function Navbar({ onOpenCommandPalette }) {
           </ul>
 
           <div className="navbar-right">
-            <button
-              type="button"
-              className="cmd-k-trigger"
-              onClick={onOpenCommandPalette}
-              title="Quick Command Palette (Ctrl+K)"
-            >
-              <i className="fas fa-terminal text-emerald" />
-              <kbd>Ctrl+K</kbd>
-            </button>
-
             <a href="#contact" className="nav-cta-btn">
               <span>Let&apos;s Talk</span>
               <i className="fas fa-arrow-right" />

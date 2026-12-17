@@ -1,4 +1,5 @@
 import { PROFILE } from '../data/portfolioData';
+import FooterLanyard from './FooterLanyard';
 
 export default function ContactFooter({ onCopy }) {
   return (
@@ -117,6 +118,8 @@ export default function ContactFooter({ onCopy }) {
         </div>
       </div>
 
+      <FooterLanyard />
+
       <footer className="signature-footer">
         <div className="footer-meta-nav font-mono">
           <div className="footer-brand">
@@ -129,6 +132,7 @@ export default function ContactFooter({ onCopy }) {
             <a href="#home">Home</a>
             <a href="#workstation">LinkedIn</a>
             <a href="#about">About</a>
+            <a href="#services">Services</a>
             <a href="#projects">Projects</a>
             <a href="#education">Education</a>
             <a href="#skills">Skills</a>

@@ -24,10 +24,104 @@ export const NAV_LINKS = [
   { id: 'home', label: 'Home' },
   { id: 'workstation', label: 'LinkedIn' },
   { id: 'about', label: 'About' },
+  { id: 'services', label: 'Services' },
   { id: 'projects', label: 'Projects' },
   { id: 'education', label: 'Education' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
+];
+
+export const SERVICES = [
+  {
+    id: 'fullstack-consulting',
+    title: 'Freelancing & Full-Stack Consulting',
+    badge: 'FREELANCE',
+    icon: 'code',
+    accent: 'cyan',
+    description:
+      'End-to-end web applications, low-latency REST & FastAPI backends, and production cloud deployments tailored for startups and growing teams.',
+    deliverables: [
+      'React / Next.js 16 & TypeScript interfaces',
+      'FastAPI / Flask APIs with Prisma & MySQL',
+      'Vercel, Docker & scalable cloud deployment',
+    ],
+    engagement: 'Project / Retainer',
+  },
+  {
+    id: 'custom-ai-agents',
+    title: 'Custom AI Agents',
+    badge: 'AI AGENTS',
+    icon: 'bot',
+    accent: 'violet',
+    description:
+      'Autonomous tool-using agents engineered with multi-step orchestration, deterministic guardrails, and production MCP server workflows.',
+    deliverables: [
+      'Multi-step tool use & memory orchestration',
+      'MCP workflows & structured JSON pipelines',
+      'Cost-aware LLM routing & fallback solvers',
+    ],
+    engagement: 'Sprint / Milestone',
+  },
+  {
+    id: 'ai-workflow-automations',
+    title: 'AI Workflow Automations',
+    badge: 'AUTOMATION',
+    icon: 'workflow',
+    accent: 'emerald',
+    description:
+      'Resilient n8n pipelines, webhook integrations, CRM/ops automation, and smart LLM routing that eliminate repetitive manual bottlenecks.',
+    deliverables: [
+      'n8n & event-driven webhook pipelines',
+      'CRM, email & internal ops synchronization',
+      'Tiered LLM routing with retry & telemetry',
+    ],
+    engagement: 'Project / Retainer',
+  },
+  {
+    id: 'generative-ai-hybrid-rag',
+    title: 'Generative AI & Hybrid RAG',
+    badge: 'GEN AI',
+    icon: 'sparkles',
+    accent: 'cyan',
+    description:
+      'Custom knowledge bases combining Graph and Vector Hybrid RAG, citation grounding, and automated evaluation harnesses that cut token costs.',
+    deliverables: [
+      'Graph + Vector Hybrid RAG architectures',
+      'Grounded retrieval, reranking & citations',
+      'Automated evaluation & cost optimization',
+    ],
+    engagement: 'Architecture / Build',
+  },
+  {
+    id: 'computer-vision-iot',
+    title: 'Computer Vision & Embedded IoT',
+    badge: 'VISION + IOT',
+    icon: 'cpu',
+    accent: 'violet',
+    description:
+      'Real-time YOLOv8 & CNN vision models, edge inference pipelines, and ESP32/Arduino hardware telemetry synced to live cloud dashboards.',
+    deliverables: [
+      'YOLOv8 & CNN defect / object inference',
+      'ESP32 sensor firmware & Firebase telemetry',
+      'Real-time alerting & monitoring dashboards',
+    ],
+    engagement: 'Prototype / Production',
+  },
+  {
+    id: 'rapid-mvp-engineering',
+    title: 'Rapid MVP & Product Engineering',
+    badge: 'MVP',
+    icon: 'rocket',
+    accent: 'emerald',
+    description:
+      '0-to-1 product prototypes built for speed and reliability with automated CI/CD pipelines and end-to-end Playwright test coverage.',
+    deliverables: [
+      '0-to-1 launch-ready product prototypes',
+      'GitHub Actions CI/CD & release automation',
+      'Playwright E2E & automated test suites',
+    ],
+    engagement: 'Fixed Scope / 2–4 Wks',
+  },
 ];
 
 export const MARQUEE_TECHS = [

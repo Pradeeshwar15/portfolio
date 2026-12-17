@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { PROFILE } from '../data/portfolioData';
 
 function createPedestalGlowTexture() {
@@ -17,6 +16,36 @@ function createPedestalGlowTexture() {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/**
+ * Builds a low-glare dark studio PMREM environment so metallic rings catch subtle
+ * highlights without washing out the portrait's natural skin tone and suit.
+ */
+function createStudioEnvRenderTarget(renderer) {
+  const pmremGenerator = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x0b1120);
+
+  const topMat = new THREE.MeshBasicMaterial({ color: 0x334155 });
+  const topPanel = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), topMat);
+  topPanel.position.set(0, 4, 0);
+  topPanel.rotation.x = Math.PI / 2;
+  envScene.add(topPanel);
+
+  const frontMat = new THREE.MeshBasicMaterial({ color: 0x475569 });
+  const frontPanel = new THREE.Mesh(new THREE.PlaneGeometry(5, 5), frontMat);
+  frontPanel.position.set(0, 0.4, 4.5);
+  frontPanel.lookAt(0, 0, 0);
+  envScene.add(frontPanel);
+
+  const envRT = pmremGenerator.fromScene(envScene, 0.04);
+  envScene.traverse((obj) => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) obj.material.dispose();
+  });
+  pmremGenerator.dispose();
+  return envRT;
 }
 
 export default function HeroAvatar3D() {
@@ -48,14 +77,13 @@ export default function HeroAvatar3D() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
+    renderer.toneMappingExposure = 1.02;
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+    const envRT = createStudioEnvRenderTarget(renderer);
 
     const scene = new THREE.Scene();
-    scene.environment = envTex;
-    scene.environmentIntensity = 0.45;
+    scene.environment = envRT.texture;
+    scene.environmentIntensity = 0.25;
 
     const camera = new THREE.PerspectiveCamera(34, (host.clientWidth || 460) / (host.clientHeight || 500), 0.1, 100);
     camera.position.set(0, 0.06, 5.45);
@@ -72,26 +100,35 @@ export default function HeroAvatar3D() {
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
 
-    // 3-Point Studio Lighting matching portfolio emerald/cyan accents
-    const ambient = new THREE.AmbientLight(0xf1f5f9, 1.05);
+    // Balanced neutral studio lighting that preserves portrait_albedo.png colors
+    const ambient = new THREE.AmbientLight(0xf8fafc, 0.72);
     scene.add(ambient);
 
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
-    keyLight.position.set(2.2, 3.2, 4.8);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 0.82);
+    keyLight.position.set(1.8, 2.5, 5.2);
     scene.add(keyLight);
 
-    const emeraldRim = new THREE.PointLight(0x10b981, 4.2, 10);
-    emeraldRim.position.set(-2.3, 1.1, 1.2);
+    const fillLight = new THREE.DirectionalLight(0xe2e8f0, 0.30);
+    fillLight.position.set(-2.2, 0.8, 4.2);
+    scene.add(fillLight);
+
+    // Subtle warm/cool rim accents angled to catch edges & suit without flooding the face
+    const warmRim = new THREE.PointLight(0xfef3c7, 0.85, 7);
+    warmRim.position.set(-1.9, 1.35, 0.45);
+    scene.add(warmRim);
+
+    const emeraldRim = new THREE.PointLight(0x10b981, 1.2, 7);
+    emeraldRim.position.set(-2.35, -0.55, 0.45);
     scene.add(emeraldRim);
 
-    const cyanRim = new THREE.PointLight(0x00f3ff, 3.4, 10);
-    cyanRim.position.set(2.3, -0.4, 1.4);
+    const cyanRim = new THREE.PointLight(0x00f3ff, 1.05, 7);
+    cyanRim.position.set(2.35, -0.45, 0.45);
     scene.add(cyanRim);
 
     const rigGroup = new THREE.Group();
     scene.add(rigGroup);
 
-    // Texture Loader for Albedo Cutout + Anatomical Depth Map + Tangent Normal Map
+    // Texture Loader for Albedo Cutout + Subtle Depth Map + Tangent Normal Map
     const manager = new THREE.LoadingManager();
     manager.onLoad = () => setLoaded(true);
     const texLoader = new THREE.TextureLoader(manager);
@@ -104,24 +141,26 @@ export default function HeroAvatar3D() {
     const depthTex = texLoader.load('/models/portrait_depth.png');
     const normalTex = texLoader.load('/models/portrait_normal.png');
 
-    // High-density 3D sculpted portrait mesh (797x1024 aspect ratio ~ 2.1 x 2.7)
+    // High-density 3D portrait mesh with gentle relief to prevent facial distortion
     const portraitW = 2.1;
     const portraitH = 2.7;
     const portraitGeo = new THREE.PlaneGeometry(portraitW, portraitH, 160, 200);
 
-    const portraitMat = new THREE.MeshStandardMaterial({
+    const portraitMat = new THREE.MeshPhysicalMaterial({
       map: albedoTex,
       alphaMap: maskTex,
       displacementMap: depthTex,
-      displacementScale: 0.44,
-      displacementBias: -0.05,
+      displacementScale: 0.04,
+      displacementBias: -0.01,
       normalMap: normalTex,
-      normalScale: new THREE.Vector2(0.85, 0.85),
+      normalScale: new THREE.Vector2(0.12, 0.12),
       alphaTest: 0.15,
       transparent: true,
-      roughness: 0.62,
-      metalness: 0.04,
-      envMapIntensity: 0.35,
+      roughness: 0.78,
+      metalness: 0.02,
+      reflectivity: 0.18,
+      clearcoat: 0,
+      envMapIntensity: 0.18,
       side: THREE.DoubleSide,
     });
 
@@ -129,7 +168,7 @@ export default function HeroAvatar3D() {
     portraitMesh.position.set(0, 0.04, 0);
     rigGroup.add(portraitMesh);
 
-    // Dark sculpted silhouette backing layer (uses pure grayscale maskTex so zero rectangular box shows)
+    // Dark sculpted silhouette backing layer kept cleanly behind the displaced portrait
     const backGeo = new THREE.PlaneGeometry(portraitW * 1.004, portraitH * 1.004, 64, 80);
     const backMat = new THREE.MeshStandardMaterial({
       color: 0x0b1526,
@@ -137,13 +176,14 @@ export default function HeroAvatar3D() {
       alphaTest: 0.35,
       transparent: true,
       displacementMap: depthTex,
-      displacementScale: 0.12,
-      roughness: 0.35,
-      metalness: 0.65,
+      displacementScale: 0.035,
+      displacementBias: -0.01,
+      roughness: 0.45,
+      metalness: 0.55,
       side: THREE.DoubleSide,
     });
     const backMesh = new THREE.Mesh(backGeo, backMat);
-    backMesh.position.set(0, 0.04, -0.055);
+    backMesh.position.set(0, 0.04, -0.035);
     rigGroup.add(backMesh);
 
     // 3D Gyroscopic Orbital Rings positioned cleanly around torso/shoulders (never crossing eyes/face!)
@@ -220,12 +260,31 @@ export default function HeroAvatar3D() {
     glowDisc.position.set(0, -1.26, 0);
     rigGroup.add(glowDisc);
 
-    // Interactive State (Cursor look-tracking + drag orbit + click pulse)
+    // Expanding Click Pulse Ring on the pedestal plane
+    const pulseRingGeo = new THREE.TorusGeometry(1.15, 0.008, 12, 96);
+    pulseRingGeo.rotateX(Math.PI / 2);
+    const pulseRingMat = new THREE.MeshBasicMaterial({
+      color: 0x00f3ff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    });
+    const pulseRing = new THREE.Mesh(pulseRingGeo, pulseRingMat);
+    pulseRing.position.set(0, -1.22, 0);
+    rigGroup.add(pulseRing);
+
+    // Interactive State (Clamped cursor parallax + drag + click pulse)
+    const MAX_YAW = 0.19; // ~11 deg
+    const MAX_PITCH = 0.14; // ~8 deg
+    const BASE_LERP = 0.06;
+
     let pointerX = 0;
     let pointerY = 0;
     let isDragging = false;
     let dragStartX = 0;
+    let dragStartY = 0;
     let dragOffsetY = 0;
+    let dragOffsetX = 0;
     let targetRotY = 0;
     let targetRotX = 0;
     let currentRotY = 0;
@@ -237,22 +296,25 @@ export default function HeroAvatar3D() {
     const onPointerMove = (e) => {
       const nx = (e.clientX / window.innerWidth - 0.5) * 2;
       const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      pointerX = Math.max(-1, Math.min(1, nx));
-      pointerY = Math.max(-1, Math.min(1, ny));
+      pointerX = THREE.MathUtils.clamp(nx, -1, 1);
+      pointerY = THREE.MathUtils.clamp(ny, -1, 1);
 
       if (isDragging) {
-        dragOffsetY = Math.max(-0.68, Math.min(0.68, (e.clientX - dragStartX) * 0.0045));
+        dragOffsetY = THREE.MathUtils.clamp((e.clientX - dragStartX) * 0.0025, -MAX_YAW, MAX_YAW);
+        dragOffsetX = THREE.MathUtils.clamp((e.clientY - dragStartY) * 0.002, -MAX_PITCH, MAX_PITCH);
       }
     };
 
     const onPointerDown = (e) => {
       isDragging = true;
       dragStartX = e.clientX;
+      dragStartY = e.clientY;
     };
 
     const onPointerUp = () => {
       isDragging = false;
       dragOffsetY = 0;
+      dragOffsetX = 0;
     };
 
     const onClick = () => {
@@ -260,39 +322,57 @@ export default function HeroAvatar3D() {
     };
 
     const animate = () => {
-      const elapsed = clock.getElapsedTime();
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.elapsedTime;
+      const frameScale = delta * 60;
+      const damp = 1 - Math.pow(1 - BASE_LERP, frameScale);
 
       if (pulseEnergy > 0.001) {
-        pulseEnergy *= 0.93;
+        pulseEnergy *= Math.pow(0.93, frameScale);
+        const expand = 1 + (1 - pulseEnergy) * 0.55;
+        pulseRing.scale.set(expand, 1, expand);
+        pulseRingMat.opacity = pulseEnergy * 0.75;
       } else {
         pulseEnergy = 0;
+        pulseRing.scale.set(1, 1, 1);
+        pulseRingMat.opacity = 0;
       }
 
-      targetRotY = isDragging ? dragOffsetY : pointerX * 0.28;
-      targetRotX = pointerY * 0.11;
+      targetRotY = isDragging
+        ? dragOffsetY
+        : THREE.MathUtils.clamp(pointerX * MAX_YAW, -MAX_YAW, MAX_YAW);
+      targetRotX = isDragging
+        ? dragOffsetX
+        : THREE.MathUtils.clamp(pointerY * MAX_PITCH, -MAX_PITCH, MAX_PITCH);
 
-      currentRotY += (targetRotY - currentRotY) * 0.08;
-      currentRotX += (targetRotX - currentRotX) * 0.08;
+      currentRotY += (targetRotY - currentRotY) * damp;
+      currentRotX += (targetRotX - currentRotX) * damp;
 
-      // Subtle floating breathing motion on bust
-      rigGroup.position.y = Math.sin(elapsed * 1.45) * 0.045;
+      // Gentle idle floating breathing motion on bust
+      rigGroup.position.y = Math.sin(elapsed * 1.35) * 0.035;
       rigGroup.rotation.y = currentRotY;
       rigGroup.rotation.x = currentRotX;
 
       // Orbital ring gyroscopic rotation + burst speed on click
       const ringBoost = 1 + pulseEnergy * 5.0;
-      outerRingGroup.rotation.z += 0.0045 * ringBoost;
-      innerRingGroup.rotation.z -= 0.006 * ringBoost;
+      outerRingGroup.rotation.z += 0.0045 * ringBoost * frameScale;
+      innerRingGroup.rotation.z -= 0.006 * ringBoost * frameScale;
 
-      // Dynamic emerald/cyan rim light sweep on click pulse
-      emeraldRim.intensity = 4.2 + pulseEnergy * 5.5 + Math.sin(elapsed * 1.8) * 0.4;
-      cyanRim.intensity = 3.4 + pulseEnergy * 4.5 + Math.cos(elapsed * 1.6) * 0.35;
+      // Subtle emerald/cyan edge rim sweep + click pulse
+      emeraldRim.intensity = 1.2 + pulseEnergy * 2.2 + Math.sin(elapsed * 1.8) * 0.15;
+      cyanRim.intensity = 1.05 + pulseEnergy * 1.9 + Math.cos(elapsed * 1.6) * 0.12;
       outerRingMat.emissiveIntensity = 0.65 + pulseEnergy * 1.2;
       innerRingMat.emissiveIntensity = 0.55 + pulseEnergy * 1.2;
 
       renderer.render(scene, camera);
       rafId = requestAnimationFrame(animate);
     };
+
+    let resizeObserver;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateSize);
+      resizeObserver.observe(host);
+    }
 
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     host.addEventListener('pointerdown', onPointerDown);
@@ -303,6 +383,7 @@ export default function HeroAvatar3D() {
     rafId = requestAnimationFrame(animate);
 
     return () => {
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
@@ -322,8 +403,7 @@ export default function HeroAvatar3D() {
       depthTex.dispose();
       normalTex.dispose();
       glowTex.dispose();
-      envTex.dispose();
-      pmremGenerator.dispose();
+      envRT.dispose();
       renderer.dispose();
     };
   }, []);

@@ -10,19 +10,32 @@ export default function Navbar() {
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
+    const trackedIds = new Set(NAV_LINKS.map((link) => link.id));
+
     const handleScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 50);
 
-      const sections = document.querySelectorAll('section[id]');
+      const sections = Array.from(document.querySelectorAll('section[id]')).filter((sec) =>
+        trackedIds.has(sec.getAttribute('id'))
+      );
+
       let foundId = 'home';
-      sections.forEach((sec) => {
-        const top = sec.offsetTop - 180;
-        const height = sec.offsetHeight;
-        if (y >= top && y < top + height) {
-          foundId = sec.getAttribute('id') || 'home';
-        }
-      });
+      const atBottom =
+        window.innerHeight + y >= document.documentElement.scrollHeight - 40;
+
+      if (atBottom && sections.length > 0) {
+        foundId = sections[sections.length - 1].getAttribute('id') || 'home';
+      } else {
+        sections.forEach((sec) => {
+          const top = sec.getBoundingClientRect().top + y - 180;
+          const height = sec.offsetHeight;
+          if (y >= top && y < top + height) {
+            foundId = sec.getAttribute('id') || 'home';
+          }
+        });
+      }
+
       setActiveId(foundId);
     };
 
@@ -33,11 +46,13 @@ export default function Navbar() {
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
     document.addEventListener('click', handleDocClick);
     handleScroll();
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
       document.removeEventListener('click', handleDocClick);
     };
   }, []);

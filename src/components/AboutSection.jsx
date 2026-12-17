@@ -1,10 +1,20 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IMPACT_METRICS, PILLAR_TABS, PROFILE, TRAJECTORY_PHASES } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function AboutSection() {
-  const [activePillar, setActivePillar] = useState('ai');
-  const currentPillar = PILLAR_TABS.find((p) => p.key === activePillar) || PILLAR_TABS[0];
+  const { data } = usePortfolioData();
+  const {
+    about,
+    impactMetrics,
+    pillarTabs,
+    profile,
+    trajectoryPhases,
+  } = data;
+
+  const [activePillar, setActivePillar] = useState(pillarTabs[0]?.key || 'ai');
+  const currentPillar = pillarTabs.find((p) => p.key === activePillar) || pillarTabs[0];
+  const headlineLines = String(about.headline || '').split('\n');
 
   return (
     <section id="about" className="about-section">
@@ -15,16 +25,16 @@ export default function AboutSection() {
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.5 }}
       >
-        <span className="section-badge font-mono">About Me</span>
+        <span className="section-badge font-mono">{about.badge}</span>
         <h2 className="section-main-title">
-          Driven by curiosity,
-          <br />
-          engineered with precision.
+          {headlineLines.map((line, i) => (
+            <Fragment key={i}>
+              {line}
+              {i < headlineLines.length - 1 && <br />}
+            </Fragment>
+          ))}
         </h2>
-        <p className="section-subtitle-text">
-          A Computer Science Engineering undergraduate and software engineer based in Tamil Nadu, India. I combine
-          strong systems fundamentals with production-ready AI/ML and full-stack software craft.
-        </p>
+        <p className="section-subtitle-text">{about.subtitle}</p>
       </motion.div>
 
       <div className="about-grid">
@@ -37,22 +47,14 @@ export default function AboutSection() {
         >
           <div>
             <h3 className="pillars-title" style={{ marginBottom: '1rem' }}>
-              Background &amp; Engineering Focus
+              {about.focusHeading}
             </h3>
             <div className="terminal-body" style={{ padding: '0 0 1.25rem 0' }}>
-              <p className="term-p">
-                My journey in computer science started with understanding how systems work beneath the surface — how
-                operating systems schedule CPU tasks, how deterministic solvers avoid unnecessary compute, and how
-                databases scale cleanly.
-              </p>
-              <p className="term-p">
-                Currently pursuing my{' '}
-                <strong>
-                  B.E. in Computer Science &amp; Engineering at Adhi College of Engineering and Technology (8.5 CGPA)
-                </strong>
-                , building real-world platforms spanning 5-Tier Hybrid RAG engines, ERP workflows, and computer vision
-                web apps.
-              </p>
+              {(about.paragraphs || []).map((para, idx) => (
+                <p key={idx} className="term-p">
+                  {para}
+                </p>
+              ))}
             </div>
           </div>
 
@@ -61,15 +63,15 @@ export default function AboutSection() {
               <span className="meta-label font-mono">
                 <i className="fas fa-university" /> Institution
               </span>
-              <strong className="meta-val">{PROFILE.institution}</strong>
-              <span className="meta-sub font-mono">{PROFILE.degree}</span>
+              <strong className="meta-val">{profile.institution}</strong>
+              <span className="meta-sub font-mono">{profile.degree}</span>
             </div>
             <div className="terminal-meta-col">
               <span className="meta-label font-mono">
                 <i className="fas fa-map-marker-alt" /> Location
               </span>
-              <strong className="meta-val">{PROFILE.location}</strong>
-              <span className="meta-sub font-mono">{PROFILE.timezone}</span>
+              <strong className="meta-val">{profile.location}</strong>
+              <span className="meta-sub font-mono">{profile.timezone}</span>
             </div>
           </div>
         </motion.div>
@@ -84,26 +86,26 @@ export default function AboutSection() {
           <div className="identity-badge-card glass-panel">
             <div className="badge-card-profile">
               <img
-                src={PROFILE.avatarUrl}
-                alt={PROFILE.name}
+                src={profile.avatarUrl}
+                alt={profile.name}
                 className="badge-avatar"
                 onError={(e) => {
-                  e.currentTarget.src = PROFILE.avatarFallback;
+                  e.currentTarget.src = profile.avatarFallback;
                 }}
               />
               <div className="badge-profile-info">
-                <h3>{PROFILE.name}</h3>
+                <h3>{profile.name}</h3>
                 <p className="font-mono text-emerald" style={{ fontSize: '0.82rem' }}>
-                  AI/ML &amp; Software Engineer
+                  {profile.subtitle}
                 </p>
                 <div className="badge-social-links">
-                  <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
+                  <a href={profile.github} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
                     <i className="fab fa-github" /> GitHub
                   </a>
-                  <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
+                  <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="social-icon-btn">
                     <i className="fab fa-linkedin" /> LinkedIn
                   </a>
-                  <a href={`mailto:${PROFILE.email}`} className="social-icon-btn" aria-label="Email">
+                  <a href={`mailto:${profile.email}`} className="social-icon-btn" aria-label="Email">
                     <i className="fas fa-envelope" />
                   </a>
                 </div>
@@ -116,8 +118,8 @@ export default function AboutSection() {
               <i className="fas fa-chart-line text-emerald" /> Key Highlights
             </div>
             <div className="metrics-2x2-grid">
-              {IMPACT_METRICS.map((m) => (
-                <div key={m.label} className="metric-item">
+              {impactMetrics.map((m, idx) => (
+                <div key={`${m.label}-${idx}`} className="metric-item">
                   <span className={`metric-number ${m.tone}`}>{m.value}</span>
                   <span className="metric-title font-mono">{m.label}</span>
                 </div>
@@ -127,58 +129,60 @@ export default function AboutSection() {
         </motion.div>
       </div>
 
-      <motion.div
-        className="pillars-card glass-panel"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="pillars-header">
-          <div>
-            <h3 className="pillars-title">Core Focus Areas</h3>
-            <p className="pillars-sub font-mono">Primary disciplines I build with</p>
+      {currentPillar && (
+        <motion.div
+          className="pillars-card glass-panel"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.5 }}
+        >
+          <div className="pillars-header">
+            <div>
+              <h3 className="pillars-title">Core Focus Areas</h3>
+              <p className="pillars-sub font-mono">Primary disciplines I build with</p>
+            </div>
+            <div className="pillar-tabs-control">
+              {pillarTabs.map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`pillar-tab-btn ${activePillar === tab.key ? 'active' : ''}`}
+                  onClick={() => setActivePillar(tab.key)}
+                >
+                  <i className={tab.icon} /> {tab.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="pillar-tabs-control">
-            {PILLAR_TABS.map((tab) => (
-              <button
-                key={tab.key}
-                type="button"
-                className={`pillar-tab-btn ${activePillar === tab.key ? 'active' : ''}`}
-                onClick={() => setActivePillar(tab.key)}
-              >
-                <i className={tab.icon} /> {tab.label}
-              </button>
-            ))}
-          </div>
-        </div>
 
-        <div className="pillar-content-display">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentPillar.key}
-              className="pillar-panel active"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.22 }}
-            >
-              <div className="pillar-panel-title">
-                <h4>{currentPillar.title}</h4>
-                <span className="core-discipline-tag font-mono">{currentPillar.badge}</span>
-              </div>
-              <p>{currentPillar.desc}</p>
-              <div className="pillar-tags">
-                {currentPillar.tags.map((tag) => (
-                  <span key={tag} className="tag font-mono">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </motion.div>
+          <div className="pillar-content-display">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={currentPillar.key}
+                className="pillar-panel active"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.22 }}
+              >
+                <div className="pillar-panel-title">
+                  <h4>{currentPillar.title}</h4>
+                  <span className="core-discipline-tag font-mono">{currentPillar.badge}</span>
+                </div>
+                <p>{currentPillar.desc}</p>
+                <div className="pillar-tags">
+                  {(currentPillar.tags || []).map((tag) => (
+                    <span key={tag} className="tag font-mono">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+      )}
 
       <motion.div
         className="trajectory-card glass-panel"
@@ -192,12 +196,12 @@ export default function AboutSection() {
             <h3 className="trajectory-title">Engineering Journey</h3>
             <p className="trajectory-sub font-mono">Progression from fundamentals to production AI builds</p>
           </div>
-          <span className="trajectory-timeline-tag font-mono">2023 &mdash; Present</span>
+          <span className="trajectory-timeline-tag font-mono">{about.trajectoryRange}</span>
         </div>
 
         <div className="trajectory-phases-grid">
-          {TRAJECTORY_PHASES.map((phase) => (
-            <div key={phase.number} className="trajectory-phase-col">
+          {trajectoryPhases.map((phase, idx) => (
+            <div key={`${phase.number}-${idx}`} className="trajectory-phase-col">
               <div>
                 <div className="phase-meta font-mono">
                   <span className="phase-number text-emerald">{phase.number}</span>

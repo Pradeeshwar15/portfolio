@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Github, Hand, Mail, RotateCw, ShieldCheck, Sparkles } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import '../styles/footer-lanyard.css';
 
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export default function FooterLanyard() {
+  const { data } = usePortfolioData();
+  const profile = data.profile || {};
+  const contact = data.contact || {};
   const stageRef = useRef(null);
   const cardRef = useRef(null);
   const shadowPathRef = useRef(null);
@@ -355,25 +358,25 @@ export default function FooterLanyard() {
 
               <div className="badge-avatar-wrap">
                 <img
-                  src={PROFILE.openToWorkAvatar}
-                  alt={`${PROFILE.name} #OpenToWork portrait`}
+                  src={profile.openToWorkAvatar}
+                  alt={`${profile.name} #OpenToWork portrait`}
                   className="badge-avatar-img"
                   draggable="false"
                   onError={(e) => {
-                    e.currentTarget.src = PROFILE.avatarUrl;
+                    e.currentTarget.src = profile.avatarUrl;
                   }}
                 />
                 <span className="badge-opentowork-tag font-mono">#OPENTOWORK</span>
               </div>
 
               <div className="badge-identity">
-                <h3 className="badge-name">PRADEESHWAR S</h3>
-                <span className="badge-role font-mono">SOFTWARE &amp; AI ENGINEER</span>
+                <h3 className="badge-name">{String(profile.name || 'PRADEESHWAR S').toUpperCase()}</h3>
+                <span className="badge-role font-mono">{String(profile.subtitle || 'SOFTWARE & AI ENGINEER').toUpperCase()}</span>
               </div>
 
               <div className="badge-status-pill font-mono">
                 <span className="status-pulse-dot" aria-hidden="true" />
-                <span>OPEN TO WORK &amp; FREELANCE</span>
+                <span>{contact.lanyardTag || 'OPEN TO WORK & FREELANCE'}</span>
               </div>
 
               <div className="badge-strip-footer" aria-hidden="true">
@@ -399,23 +402,23 @@ export default function FooterLanyard() {
 
               <div className="badge-back-content">
                 <div className="badge-univ-block">
-                  <strong>ADHI COLLEGE OF ENG &amp; TECH</strong>
-                  <span>B.E. CSE (2023 - 2027)</span>
+                  <strong>{String(profile.institution || 'ADHI COLLEGE OF ENG & TECH').toUpperCase()}</strong>
+                  <span>{profile.degree || 'B.E. CSE (2023 - 2027)'}</span>
                 </div>
 
                 <div className="badge-back-links">
-                  <a href={`mailto:${PROFILE.email}`} className="badge-back-link">
+                  <a href={`mailto:${profile.email}`} className="badge-back-link">
                     <Mail size={12} aria-hidden="true" />
-                    <span>pradeeshwar.cse@gmail.com</span>
+                    <span>{profile.email}</span>
                   </a>
                   <a
-                    href={PROFILE.github}
+                    href={profile.github}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="badge-back-link"
                   >
                     <Github size={12} aria-hidden="true" />
-                    <span>github.com/Pradeeshwar15</span>
+                    <span>{String(profile.github || 'github.com/Pradeeshwar15').replace(/^https?:\/\//, '')}</span>
                   </a>
                 </div>
 

@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
-import { ECOSYSTEM_CLUSTERS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function SkillsSection() {
+  const { data } = usePortfolioData();
+  const ecosystemClusters = data.ecosystemClusters || [];
+  const skillsQuote = data.skillsQuote || {};
   return (
     <section id="skills" className="skills-ecosystem-section">
       <div className="section-tag-header">
@@ -20,16 +23,16 @@ export default function SkillsSection() {
         transition={{ duration: 0.45 }}
       >
         <div className="clusters-3col-grid">
-          {ECOSYSTEM_CLUSTERS.map((cluster) => (
-            <div key={cluster.title} className="cluster-col">
+          {ecosystemClusters.map((cluster, idx) => (
+            <div key={`${cluster.title}-${idx}`} className="cluster-col">
               <div className="cluster-col-header font-mono">
                 <span>
                   <i className={cluster.icon} /> {cluster.title}
                 </span>
               </div>
               <div className="cluster-items-list font-mono">
-                {cluster.items.map((item) => (
-                  <div key={item.name} className="cluster-pill">
+                {(cluster.items || []).map((item, iIdx) => (
+                  <div key={`${item.name}-${iIdx}`} className="cluster-pill">
                     <span>
                       <i className={item.icon} /> {item.name}
                     </span>
@@ -43,8 +46,8 @@ export default function SkillsSection() {
       </motion.div>
 
       <div className="ecosystem-quote-box font-mono">
-        <blockquote className="quote-text">&ldquo;Always learning. Always building. Always evolving.&rdquo;</blockquote>
-        <span className="quote-author font-mono">PRADEESHWAR S</span>
+        <blockquote className="quote-text">&ldquo;{skillsQuote.text || 'Always learning. Always building. Always evolving.'}&rdquo;</blockquote>
+        <span className="quote-author font-mono">{skillsQuote.author || 'PRADEESHWAR S'}</span>
       </div>
     </section>
   );

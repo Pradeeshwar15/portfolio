@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 function createRoundedRectShape(width, height, radius) {
   const shape = new THREE.Shape();
@@ -134,6 +134,8 @@ function drawRetinaScreenCanvas(canvas, img) {
 }
 
 export default function WorkstationSection() {
+  const { data } = usePortfolioData();
+  const profile = data.profile || {};
   const sectionRef = useRef(null);
   const canvasHostRef = useRef(null);
   const [scrollPct, setScrollPct] = useState(0);
@@ -378,7 +380,7 @@ export default function WorkstationSection() {
       drawRetinaScreenCanvas(screenCanvas, linkedinImg);
       screenTexture.needsUpdate = true;
     };
-    linkedinImg.src = PROFILE.linkedinScreenshot;
+    linkedinImg.src = profile.linkedinScreenshot;
 
     const screenW = lidW - 0.22;
     const screenH = lidH - 0.24;
@@ -535,7 +537,7 @@ export default function WorkstationSection() {
         <div className="webgl-macbook-stage">
           {webglFailed ? (
             <div className="macbook-fallback-card glass-panel">
-              <img src={PROFILE.linkedinScreenshot} alt="Pradeeshwar S LinkedIn Profile" />
+              <img src={profile.linkedinScreenshot} alt={`${profile.name} LinkedIn Profile`} />
             </div>
           ) : (
             <div ref={canvasHostRef} className="webgl-macbook-canvas-host" />
@@ -544,7 +546,7 @@ export default function WorkstationSection() {
 
         <div className={`workstation-cta-wrap ${isOpened ? 'visible' : ''}`}>
           <a
-            href={PROFILE.linkedin}
+            href={profile.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-primary"

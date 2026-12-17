@@ -1,19 +1,28 @@
-import { PROFILE } from '../data/portfolioData';
+import { Fragment } from 'react';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import FooterLanyard from './FooterLanyard';
 
 export default function ContactFooter({ onCopy }) {
+  const { data } = usePortfolioData();
+  const profile = data.profile || {};
+  const contact = data.contact || {};
+  const headlineLines = String(contact.headline || "Let's build something\ngreat together.").split('\n');
+
   return (
     <section id="contact" className="contact-section">
       <div className="section-tag-header">
-        <span className="section-badge font-mono">Get In Touch</span>
+        <span className="section-badge font-mono">{contact.badge || 'Get In Touch'}</span>
         <h2 className="section-main-title">
-          Let&apos;s build something
-          <br />
-          great together.
+          {headlineLines.map((line, idx) => (
+            <Fragment key={idx}>
+              {line}
+              {idx < headlineLines.length - 1 && <br />}
+            </Fragment>
+          ))}
         </h2>
         <p className="section-subtitle-text">
-          Looking for an engineering role, internship, or project collaboration? Reach out directly through any of these
-          channels.
+          {contact.subtitle ||
+            'Looking for an engineering role, internship, or project collaboration? Reach out directly through any of these channels.'}
         </p>
       </div>
 
@@ -27,24 +36,24 @@ export default function ContactFooter({ onCopy }) {
           </div>
           <div className="bento-content">
             <h3 className="bento-title">Direct Email</h3>
-            <p className="bento-sub text-emerald font-mono">{PROFILE.email}</p>
+            <p className="bento-sub text-emerald font-mono">{profile.email}</p>
             <p className="bento-desc">Best way to reach me for job opportunities and collaborations.</p>
           </div>
           <div className="bento-actions-row font-mono">
-            <a href={`mailto:${PROFILE.email}`} className="bento-link-action">
+            <a href={`mailto:${profile.email}`} className="bento-link-action">
               Send Email
             </a>
             <button
               type="button"
               className="bento-copy-btn"
-              onClick={() => onCopy(PROFILE.email, 'Email address copied to clipboard!')}
+              onClick={() => onCopy(profile.email, 'Email address copied to clipboard!')}
             >
               <i className="fas fa-copy" /> Copy
             </button>
           </div>
         </div>
 
-        <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="bento-card glass-panel">
+        <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="bento-card glass-panel">
           <div className="bento-top-row">
             <div className="bento-icon-box text-cyan">
               <i className="fab fa-linkedin" />
@@ -53,7 +62,7 @@ export default function ContactFooter({ onCopy }) {
           </div>
           <div className="bento-content">
             <h3 className="bento-title">LinkedIn Profile</h3>
-            <p className="bento-sub text-cyan font-mono">linkedin.com/in/pradeeshwars</p>
+            <p className="bento-sub text-cyan font-mono">{String(profile.linkedin || '').replace(/^https?:\/\//, '')}</p>
             <p className="bento-desc">Connect with me for professional updates and hiring inquiries.</p>
           </div>
           <div className="bento-actions-row font-mono">
@@ -61,7 +70,7 @@ export default function ContactFooter({ onCopy }) {
           </div>
         </a>
 
-        <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="bento-card glass-panel">
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" className="bento-card glass-panel">
           <div className="bento-top-row">
             <div className="bento-icon-box text-white">
               <i className="fab fa-github" />
@@ -70,7 +79,7 @@ export default function ContactFooter({ onCopy }) {
           </div>
           <div className="bento-content">
             <h3 className="bento-title">GitHub</h3>
-            <p className="bento-sub text-white font-mono">github.com/Pradeeshwar15</p>
+            <p className="bento-sub text-white font-mono">{String(profile.github || '').replace(/^https?:\/\//, '')}</p>
             <p className="bento-desc">Browse my repositories, architecture code, and benchmarks.</p>
           </div>
           <div className="bento-actions-row font-mono">
@@ -87,17 +96,17 @@ export default function ContactFooter({ onCopy }) {
           </div>
           <div className="bento-content">
             <h3 className="bento-title">Direct Call</h3>
-            <p className="bento-sub text-emerald font-mono">{PROFILE.phone}</p>
+            <p className="bento-sub text-emerald font-mono">{profile.phone}</p>
             <p className="bento-desc">Available for interviews, technical calls, and quick syncs.</p>
           </div>
           <div className="bento-actions-row font-mono">
-            <a href={`tel:${PROFILE.phoneHref}`} className="bento-link-action">
+            <a href={`tel:${profile.phoneHref}`} className="bento-link-action">
               Call Now
             </a>
             <button
               type="button"
               className="bento-copy-btn"
-              onClick={() => onCopy(PROFILE.phoneHref, 'Phone number copied to clipboard!')}
+              onClick={() => onCopy(profile.phoneHref, 'Phone number copied to clipboard!')}
             >
               <i className="fas fa-copy" /> Copy
             </button>
@@ -109,12 +118,12 @@ export default function ContactFooter({ onCopy }) {
         <div className="loc-left">
           <i className="fas fa-map-marker-alt text-emerald" />{' '}
           <span>
-            <strong>Chennai &bull; Tiruvannamalai, India</strong> &mdash; Open to Remote &amp; On-Site Roles
+            <strong>{profile.location}</strong> &mdash; Open to Remote &amp; On-Site Roles
           </span>
         </div>
         <div className="loc-status text-emerald">
           <span className="status-pulse-dot" />
-          <span>Available Now</span>
+          <span>{profile.badge}</span>
         </div>
       </div>
 
@@ -123,9 +132,9 @@ export default function ContactFooter({ onCopy }) {
       <footer className="signature-footer">
         <div className="footer-meta-nav font-mono">
           <div className="footer-brand">
-            <strong>PRADEESHWAR S</strong>
-            <span>&copy; 2026 &bull; AI/ML &amp; Software Engineer</span>
-            <span>Tamil Nadu, India</span>
+            <strong>{String(profile.name || 'PRADEESHWAR S').toUpperCase()}</strong>
+            <span>&copy; 2026 &bull; {profile.subtitle}</span>
+            <span>{profile.location}</span>
           </div>
           <div className="footer-links-group">
             <span className="group-title">Sections</span>
@@ -139,18 +148,18 @@ export default function ContactFooter({ onCopy }) {
           </div>
           <div className="footer-links-group">
             <span className="group-title">Profiles</span>
-            <a href={PROFILE.github} target="_blank" rel="noopener noreferrer">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
-            <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer">
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
-            <a href={`mailto:${PROFILE.email}`}>Email</a>
+            <a href={`mailto:${profile.email}`}>Email</a>
           </div>
           <div className="footer-links-group">
             <span className="group-title">Resume</span>
-            <a href={`mailto:${PROFILE.email}`}>{PROFILE.email}</a>
-            <a href={PROFILE.resumeUrl} target="_blank" rel="noopener noreferrer" download="Pradeeshwar_Resume.pdf">
+            <a href={`mailto:${profile.email}`}>{profile.email}</a>
+            <a href={profile.resumeUrl} target="_blank" rel="noopener noreferrer" download="Pradeeshwar_Resume.pdf">
               Download Resume (PDF)
             </a>
           </div>

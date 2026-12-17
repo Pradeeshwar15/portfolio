@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
-import { MARQUEE_TECHS, PROFILE } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import HeroAvatar3D from './HeroAvatar3D';
 
 export default function HeroSection() {
-  const marqueeItems = [...MARQUEE_TECHS, ...MARQUEE_TECHS];
+  const { data } = usePortfolioData();
+  const { profile, hero, marqueeTechs } = data;
+  const marqueeItems = [...marqueeTechs, ...marqueeTechs];
 
   return (
     <section id="home" className="hero-section">
@@ -16,23 +18,18 @@ export default function HeroSection() {
         >
           <div className="status-pill font-mono">
             <span className="status-pulse-dot" />
-            <span>{PROFILE.badge}</span>
+            <span>{profile.badge}</span>
           </div>
 
           <h1 className="hero-title">
-            <span className="hero-greeting">Hello</span>
-            <span className="hero-name">I am {PROFILE.shortName}</span>{' '}
-            <span className="hero-surname">S</span>
+            <span className="hero-greeting">{hero.greeting}</span>
+            <span className="hero-name">I am {profile.shortName}</span>{' '}
+            <span className="hero-surname">{profile.surname}</span>
           </h1>
 
-          <h2 className="hero-role font-mono">{PROFILE.role}</h2>
+          <h2 className="hero-role font-mono">{profile.role}</h2>
 
-          <p className="hero-description">
-            Computer Science Engineering undergraduate and software engineer based in India. Engineering production-grade{' '}
-            <strong>Generative AI systems</strong>, <strong>5-Tier Hybrid RAG architectures</strong>, and{' '}
-            <strong>autonomous agents</strong>. Track record of cutting LLM token costs by <strong>~70%</strong> and
-            building deterministic solvers with sub-5ms latencies.
-          </p>
+          <p className="hero-description">{hero.summary}</p>
 
           <div className="hero-actions">
             <a href="#projects" className="btn btn-primary">
@@ -43,7 +40,7 @@ export default function HeroSection() {
               <i className="fas fa-arrow-right" />
             </a>
             <a
-              href={PROFILE.resumeUrl}
+              href={profile.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-secondary font-mono"

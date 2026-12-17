@@ -1,7 +1,10 @@
 import { motion } from 'framer-motion';
-import { EDUCATION_ITEMS, RECOGNITIONS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
 export default function EducationSection({ onInspectRecognition }) {
+  const { data } = usePortfolioData();
+  const educationItems = data.educationItems || [];
+  const recognitions = data.recognitions || [];
   return (
     <section id="education" className="academic-section">
       <div className="section-tag-header">
@@ -17,7 +20,7 @@ export default function EducationSection({ onInspectRecognition }) {
       </div>
 
       <div className="academic-timeline-stack">
-        {EDUCATION_ITEMS.map((item, idx) => (
+        {educationItems.map((item, idx) => (
           <motion.div
             key={item.title}
             className="timeline-qualification-card glass-panel"
@@ -60,9 +63,9 @@ export default function EducationSection({ onInspectRecognition }) {
           <span className="clusters-count">&bull; Click any credential to inspect</span>
         </div>
         <div className="recognitions-grid">
-          {RECOGNITIONS.map((rec) => (
+          {recognitions.map((rec, idx) => (
             <button
-              key={rec.title}
+              key={`${rec.title}-${idx}`}
               type="button"
               className="recognition-tile"
               onClick={() => onInspectRecognition(rec)}

@@ -11,7 +11,7 @@ import {
   Sparkles,
   Workflow,
 } from 'lucide-react';
-import { SERVICES } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import '../styles/services.css';
 
 const SERVICE_ICONS = {
@@ -43,6 +43,9 @@ const cardVariants = {
 };
 
 export default function ServicesSection() {
+  const { data } = usePortfolioData();
+  const services = data.services || [];
+  const servicesMeta = data.servicesMeta || {};
   const highlightTimerRef = useRef(null);
 
   useEffect(() => {
@@ -86,11 +89,11 @@ export default function ServicesSection() {
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.5 }}
       >
-        <span className="section-badge font-mono">04 / SERVICES</span>
-        <h2 className="section-main-title">Engineering &amp; AI Services</h2>
+        <span className="section-badge font-mono">{servicesMeta.badge || '04 / SERVICES'}</span>
+        <h2 className="section-main-title">{servicesMeta.title || 'Engineering & AI Services'}</h2>
         <p className="section-subtitle-text">
-          Production-grade AI systems, autonomous workflows, and full-stack software built for hiring teams, founders,
-          and freelance clients.
+          {servicesMeta.subtitle ||
+            'Production-grade AI systems, autonomous workflows, and full-stack software built for hiring teams, founders, and freelance clients.'}
         </p>
       </motion.div>
 
@@ -101,7 +104,7 @@ export default function ServicesSection() {
         whileInView="visible"
         viewport={{ once: true, amount: 0.15 }}
       >
-        {SERVICES.map((service) => {
+        {services.map((service) => {
           const IconComponent = SERVICE_ICONS[service.icon] || Code2;
           const accentClass = `service-accent-${service.accent || 'cyan'}`;
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
-import { PROJECTS } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 import '../styles/projects-loadmore.css';
 
 const INITIAL_LIMIT = 3;
@@ -14,23 +14,25 @@ const FILTERS = [
 ];
 
 export default function ProjectsSection({ onInspectProject }) {
+  const { data } = usePortfolioData();
+  const projects = data.projects || [];
   const [activeFilter, setActiveFilter] = useState('all');
   const [showAll, setShowAll] = useState(false);
 
   const counts = useMemo(
     () => ({
-      all: PROJECTS.length,
-      ai: PROJECTS.filter((p) => p.categories.includes('ai')).length,
-      web: PROJECTS.filter((p) => p.categories.includes('web')).length,
-      iot: PROJECTS.filter((p) => p.categories.includes('iot')).length,
+      all: projects.length,
+      ai: projects.filter((p) => (p.categories || []).includes('ai')).length,
+      web: projects.filter((p) => (p.categories || []).includes('web')).length,
+      iot: projects.filter((p) => (p.categories || []).includes('iot')).length,
     }),
-    []
+    [projects]
   );
 
   const filteredProjects = useMemo(() => {
-    if (activeFilter === 'all') return PROJECTS;
-    return PROJECTS.filter((p) => p.categories.includes(activeFilter));
-  }, [activeFilter]);
+    if (activeFilter === 'all') return projects;
+    return projects.filter((p) => (p.categories || []).includes(activeFilter));
+  }, [projects, activeFilter]);
 
   const visibleProjects = useMemo(
     () => (showAll ? filteredProjects : filteredProjects.slice(0, INITIAL_LIMIT)),

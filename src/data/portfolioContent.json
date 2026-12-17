@@ -52,14 +52,38 @@
     "subtitle": "Production-grade AI systems, autonomous workflows, and full-stack software built for hiring teams, founders, and freelance clients."
   },
   "navLinks": [
-    { "id": "home", "label": "Home" },
-    { "id": "workstation", "label": "LinkedIn" },
-    { "id": "about", "label": "About" },
-    { "id": "services", "label": "Services" },
-    { "id": "projects", "label": "Projects" },
-    { "id": "education", "label": "Education" },
-    { "id": "skills", "label": "Skills" },
-    { "id": "contact", "label": "Contact" }
+    {
+      "id": "home",
+      "label": "Home"
+    },
+    {
+      "id": "workstation",
+      "label": "LinkedIn"
+    },
+    {
+      "id": "about",
+      "label": "About"
+    },
+    {
+      "id": "services",
+      "label": "Services"
+    },
+    {
+      "id": "projects",
+      "label": "Projects"
+    },
+    {
+      "id": "education",
+      "label": "Education"
+    },
+    {
+      "id": "skills",
+      "label": "Skills"
+    },
+    {
+      "id": "contact",
+      "label": "Contact"
+    }
   ],
   "services": [
     {
@@ -148,23 +172,83 @@
     }
   ],
   "marqueeTechs": [
-    { "name": "Python", "icon": "fab fa-python", "color": "#38bdf8" },
-    { "name": "React", "icon": "fab fa-react", "color": "#00f3ff" },
-    { "name": "Next.js 16", "icon": "fas fa-layer-group", "color": "#ffffff" },
-    { "name": "TypeScript", "icon": "fab fa-js", "color": "#facc15" },
-    { "name": "Hybrid RAG", "icon": "fas fa-brain", "color": "#10b981" },
-    { "name": "FastAPI", "icon": "fas fa-bolt", "color": "#10b981" },
-    { "name": "Flask", "icon": "fas fa-flask", "color": "#94a3b8" },
-    { "name": "MySQL", "icon": "fas fa-database", "color": "#38bdf8" },
-    { "name": "Git", "icon": "fab fa-git-alt", "color": "#f97316" },
-    { "name": "Docker", "icon": "fab fa-docker", "color": "#38bdf8" },
-    { "name": "ESP32", "icon": "fas fa-microchip", "color": "#10b981" }
+    {
+      "name": "Python",
+      "icon": "fab fa-python",
+      "color": "#38bdf8"
+    },
+    {
+      "name": "React",
+      "icon": "fab fa-react",
+      "color": "#00f3ff"
+    },
+    {
+      "name": "Next.js 16",
+      "icon": "fas fa-layer-group",
+      "color": "#ffffff"
+    },
+    {
+      "name": "TypeScript",
+      "icon": "fab fa-js",
+      "color": "#facc15"
+    },
+    {
+      "name": "Hybrid RAG",
+      "icon": "fas fa-brain",
+      "color": "#10b981"
+    },
+    {
+      "name": "FastAPI",
+      "icon": "fas fa-bolt",
+      "color": "#10b981"
+    },
+    {
+      "name": "Flask",
+      "icon": "fas fa-flask",
+      "color": "#94a3b8"
+    },
+    {
+      "name": "MySQL",
+      "icon": "fas fa-database",
+      "color": "#38bdf8"
+    },
+    {
+      "name": "Git",
+      "icon": "fab fa-git-alt",
+      "color": "#f97316"
+    },
+    {
+      "name": "Docker",
+      "icon": "fab fa-docker",
+      "color": "#38bdf8"
+    },
+    {
+      "name": "ESP32",
+      "icon": "fas fa-microchip",
+      "color": "#10b981"
+    }
   ],
   "impactMetrics": [
-    { "value": "3+", "label": "National Hackathon Wins", "tone": "text-emerald" },
-    { "value": "8.5", "label": "Cumulative CGPA", "tone": "text-cyan" },
-    { "value": "~70%", "label": "LLM Token Cost Cut", "tone": "text-white" },
-    { "value": "9+", "label": "Shipped Builds", "tone": "text-emerald" }
+    {
+      "value": "3+",
+      "label": "National Hackathon Wins",
+      "tone": "text-emerald"
+    },
+    {
+      "value": "8.5",
+      "label": "Cumulative CGPA",
+      "tone": "text-cyan"
+    },
+    {
+      "value": "~70%",
+      "label": "LLM Token Cost Cut",
+      "tone": "text-white"
+    },
+    {
+      "value": "9+",
+      "label": "Shipped Builds",
+      "tone": "text-emerald"
+    }
   ],
   "pillarTabs": [
     {
@@ -174,7 +258,13 @@
       "title": "GenAI, RAG Architectures & Autonomous Agents",
       "badge": "Core Focus",
       "desc": "Building retrieval-augmented generation engines, tiered query routing, vector search, and sub-5ms deterministic solver fallbacks.",
-      "tags": ["5-Tier Hybrid RAG", "LangChain", "LlamaIndex", "Vector Search", "Python • FastAPI"]
+      "tags": [
+        "5-Tier Hybrid RAG",
+        "LangChain",
+        "LlamaIndex",
+        "Vector Search",
+        "Python • FastAPI"
+      ]
     },
     {
       "key": "systems",
@@ -183,7 +273,13 @@
       "title": "Operating Systems, Algorithms & CPU Scheduling",
       "badge": "Systems Architecture",
       "desc": "Author of the SDAS CPU scheduling algorithm, reducing context-switch overhead by ~38% in comparative C/C++ and Python simulations.",
-      "tags": ["SDAS Scheduler", "Context Switch Cut", "C / C++", "POSIX Threads", "Benchmarking"]
+      "tags": [
+        "SDAS Scheduler",
+        "Context Switch Cut",
+        "C / C++",
+        "POSIX Threads",
+        "Benchmarking"
+      ]
     },
     {
       "key": "fullstack",
@@ -192,7 +288,13 @@
       "title": "Modern Full-Stack & Low-Latency Web Apps",
       "badge": "Product Engineering",
       "desc": "Shipping responsive web apps, ERP workflows, and REST/FastAPI services backed by React, Next.js, TypeScript, and relational databases.",
-      "tags": ["React & Next.js", "TypeScript", "FastAPI • Flask", "MySQL & Prisma", "Docker"]
+      "tags": [
+        "React & Next.js",
+        "TypeScript",
+        "FastAPI • Flask",
+        "MySQL & Prisma",
+        "Docker"
+      ]
     }
   ],
   "trajectoryPhases": [
@@ -228,11 +330,53 @@
   ],
   "projects": [
     {
+      "id": "project-mxr6x0wp",
+      "badgeText": "Enterprise SaaS",
+      "year": "2026 • Live in Production",
+      "categoryLabel": "Full-Stack • Cloud SaaS & PWA",
+      "categories": [
+        "ai",
+        "web"
+      ],
+      "title": "AttendTrax",
+      "description": "AttendTrax is a production institutional attendance, academic governance, and campus workflow platform built for multi-department colleges. Powered by an async FastAPI + Supabase PostgreSQL architecture, it supports 8-period dynamic timetable conflict locking, placement training rosters, multi-tier faculty leave sanctions, QR-verified hostel gatepasses, and real-time executive analytics across 10 academic and placement departments.",
+      "highlights": [
+        "Atomic single-query PostgreSQL CTE engine preventing duplicate slots and cross-class faculty period clashes",
+        "9-role RBAC hierarchy (Student, Faculty, Class Incharge, Warden, HOD, Placement, Principal, Chairman, CEO)",
+        "End-to-end digital workflows: 8-period Academic & Placement logbook matrices, multi-level leave dockets, and QR gatepasses",
+        "Zero-trust security hardening with PyJWT auth, bcrypt hashing, sliding-window rate limiting, and strict CSP/HSTS headers",
+        "Installable PWA + Android wrapper running live across Vercel, Render, and Supabase Cloud PostgreSQL with sub-10ms SQL queries"
+      ],
+      "techStack": [
+        "FastAPI",
+        "Python",
+        "PostgreSQL",
+        "Supabase",
+        "SQLAlchemy Async",
+        "asyncpg",
+        "JavaScript ES6",
+        "HTML5",
+        "CSS3",
+        "Chart.js",
+        "PWA",
+        "Docker."
+      ],
+      "browserUrl": "attendtrax-frontend.vercel.app",
+      "image": "/proj/attendtrax.webp",
+      "primaryAction": {
+        "label": "Live Demo",
+        "url": "https://attendtrax-frontend.vercel.app/"
+      }
+    },
+    {
       "id": "pravix",
       "badgeText": "Featured • AI Platform",
       "year": "2026",
       "categoryLabel": "AI Platform • Hybrid RAG",
-      "categories": ["ai", "web"],
+      "categories": [
+        "ai",
+        "web"
+      ],
       "title": "PRAVIX",
       "description": "AI placement prep platform with proctored test drives and mock interviews. Uses a 5-tier Hybrid RAG + deterministic solver engine that cuts LLM token costs by ~70% across 770+ curriculum questions.",
       "highlights": [
@@ -241,17 +385,28 @@
         "Sub-5ms Deterministic Math Solvers",
         "770+ Curriculum Questions"
       ],
-      "techStack": ["Next.js 16", "TypeScript", "Prisma", "MySQL", "FastAPI"],
+      "techStack": [
+        "Next.js 16",
+        "TypeScript",
+        "Prisma",
+        "MySQL",
+        "FastAPI"
+      ],
       "browserUrl": "pravix-ai.vercel.app",
       "image": "/proj/pravix.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "evaluate-me",
       "badgeText": "AI Architecture",
       "year": "2026",
       "categoryLabel": "Career Platform • Skill Modeling",
-      "categories": ["ai"],
+      "categories": [
+        "ai"
+      ],
       "title": "Evaluate.ME",
       "description": "Career readiness platform analyzing candidate skill gaps against target software roles using Flask, LLM/RAG guidance, and VS Code integration.",
       "highlights": [
@@ -259,17 +414,28 @@
         "Adaptive Curriculum Routing",
         "VS Code Telemetry Hooks"
       ],
-      "techStack": ["Python", "Flask", "LLM / RAG", "VS Code API"],
+      "techStack": [
+        "Python",
+        "Flask",
+        "LLM / RAG",
+        "VS Code API"
+      ],
       "browserUrl": "evaluate-me.dev",
       "image": "/proj/evaluate.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "sdas-scheduler",
       "badgeText": "Systems Research",
       "year": "Core OS",
       "categoryLabel": "Operating Systems • CPU Scheduling",
-      "categories": ["ai", "iot"],
+      "categories": [
+        "ai",
+        "iot"
+      ],
       "title": "SDAS Scheduler",
       "description": "Custom CPU scheduling algorithm reducing context-switch overhead by ~38% in simulation benchmarks against FCFS, SJF, Round Robin, and MLFQ.",
       "highlights": [
@@ -277,17 +443,26 @@
         "Benchmarked vs FCFS / SJF / RR / MLFQ",
         "Adaptive Priority Heuristics"
       ],
-      "techStack": ["Python / C++", "OS Scheduling", "Benchmarking"],
+      "techStack": [
+        "Python / C++",
+        "OS Scheduling",
+        "Benchmarking"
+      ],
       "browserUrl": "sdas-kernel.dev",
       "image": "/proj/sdas.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "sidekick-ai",
       "badgeText": "Developer Tool",
       "year": "2026",
       "categoryLabel": "EdTech • VS Code Extension",
-      "categories": ["ai"],
+      "categories": [
+        "ai"
+      ],
       "title": "Sidekick AI",
       "description": "LLM-powered VS Code extension acting as a Socratic debugging assistant for programming labs — giving contextual hints without spoiling full answers.",
       "highlights": [
@@ -295,17 +470,27 @@
         "AST Context Extraction",
         "Live Lab Debugging"
       ],
-      "techStack": ["Flask", "LLM / RAG", "VS Code API"],
+      "techStack": [
+        "Flask",
+        "LLM / RAG",
+        "VS Code API"
+      ],
       "browserUrl": "sidekick-ai.vscode",
       "image": "/proj/sideKickAI.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "greenpal",
       "badgeText": "IoT & AI",
       "year": "2025",
       "categoryLabel": "Embedded Systems • Telemetry",
-      "categories": ["iot", "ai"],
+      "categories": [
+        "iot",
+        "ai"
+      ],
       "title": "GreenPal",
       "description": "Smart plant ecosystem connecting ESP32 soil sensors, Firebase real-time telemetry, and FastAPI affective health alerts.",
       "highlights": [
@@ -313,17 +498,27 @@
         "Firebase Telemetry Sync",
         "Affective Alert Engine"
       ],
-      "techStack": ["FastAPI", "ESP32", "Firebase", "IoT"],
+      "techStack": [
+        "FastAPI",
+        "ESP32",
+        "Firebase",
+        "IoT"
+      ],
       "browserUrl": "greenpal-iot.cloud",
       "image": "/proj/Greenpal.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "orihome",
       "badgeText": "Smart Hardware",
       "year": "2025",
       "categoryLabel": "Smart Home • Cloud Control",
-      "categories": ["iot"],
+      "categories": [
+        "iot"
+      ],
       "title": "OriHome",
       "description": "Cloud-connected home automation system linking physical relays and appliances via Arduino UNO R4, Flask APIs, and ThingSpeak.",
       "highlights": [
@@ -331,17 +526,26 @@
         "ThingSpeak Live Streams",
         "Multi-Node Wireless Sync"
       ],
-      "techStack": ["Flask", "Arduino UNO R4", "ThingSpeak"],
+      "techStack": [
+        "Flask",
+        "Arduino UNO R4",
+        "ThingSpeak"
+      ],
       "browserUrl": "orihome-cloud.io",
       "image": "/proj/Orihome.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "examseat-pro",
       "badgeText": "Campus Utility",
       "year": "Deployed",
       "categoryLabel": "Automation • Python Engine",
-      "categories": ["web"],
+      "categories": [
+        "web"
+      ],
       "title": "ExamSeat Pro",
       "description": "Automated exam hall seating allocator built for the college Examination Cell with zero-conflict room distribution and standalone desktop packaging.",
       "highlights": [
@@ -349,17 +553,27 @@
         "Conflict-Free Seat Graph",
         "Standalone Executable"
       ],
-      "techStack": ["Python", "Pandas", "Optimization"],
+      "techStack": [
+        "Python",
+        "Pandas",
+        "Optimization"
+      ],
       "browserUrl": "examseat-alloc.app",
       "image": "/proj/ExamSeat.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "dralan",
       "badgeText": "EdTech & Voice",
       "year": "2026",
       "categoryLabel": "Speech Synthesis • NLP",
-      "categories": ["web", "ai"],
+      "categories": [
+        "web",
+        "ai"
+      ],
       "title": "DraLan",
       "description": "Cultural and linguistic learning platform helping NRI children learn native languages through speech recognition and interactive NLP.",
       "highlights": [
@@ -367,17 +581,28 @@
         "Phonetic Pronunciation Feedback",
         "Interactive Cultural Modules"
       ],
-      "techStack": ["Python", "Flask", "Voice Synthesis", "NLP"],
+      "techStack": [
+        "Python",
+        "Flask",
+        "Voice Synthesis",
+        "NLP"
+      ],
       "browserUrl": "dralan-linguistics.org",
       "image": "/proj/pro6.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     },
     {
       "id": "urbanite",
       "badgeText": "Civic Tech",
       "year": "2026",
       "categoryLabel": "Computer Vision • FastAPI",
-      "categories": ["web", "ai"],
+      "categories": [
+        "web",
+        "ai"
+      ],
       "title": "Urbanite",
       "description": "Geo-tagged civic issue portal using a CNN vision model to classify uploaded photos and route reports automatically to municipal teams.",
       "highlights": [
@@ -385,10 +610,18 @@
         "Geo-Coordinate Municipal Routing",
         "Citizen Issue Reporting"
       ],
-      "techStack": ["CNN", "FastAPI", "Maps API", "Computer Vision"],
+      "techStack": [
+        "CNN",
+        "FastAPI",
+        "Maps API",
+        "Computer Vision"
+      ],
       "browserUrl": "urbanite-civic.gov",
       "image": "/proj/pro7.webp",
-      "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
+      "primaryAction": {
+        "label": "View Code",
+        "url": "https://github.com/Pradeeshwar15"
+      }
     }
   ],
   "educationItems": [
@@ -397,9 +630,17 @@
       "badge": "2023 — 2027",
       "institution": "Adhi College of Engineering and Technology, Kanchipuram",
       "bullets": [
-        { "text": "Cumulative CGPA: ", "strong": "8.5 / 10", "suffix": " (Dean's Honors List)." },
-        { "text": "Coursework: AI & Machine Learning, Data Structures, Operating Systems, DBMS, Computer Networks." },
-        { "text": "3x National Hackathon Champion representing the department." }
+        {
+          "text": "Cumulative CGPA: ",
+          "strong": "8.5 / 10",
+          "suffix": " (Dean's Honors List)."
+        },
+        {
+          "text": "Coursework: AI & Machine Learning, Data Structures, Operating Systems, DBMS, Computer Networks."
+        },
+        {
+          "text": "3x National Hackathon Champion representing the department."
+        }
       ]
     },
     {
@@ -407,7 +648,11 @@
       "badge": "2022 — 2023",
       "institution": "Government Boys Higher Secondary School, Cheyyar",
       "bullets": [
-        { "text": "Score: ", "strong": "79%", "suffix": " with focus on Mathematics, Physics, and Computer Science." }
+        {
+          "text": "Score: ",
+          "strong": "79%",
+          "suffix": " with focus on Mathematics, Physics, and Computer Science."
+        }
       ]
     },
     {
@@ -415,50 +660,143 @@
       "badge": "2022 — Present",
       "institution": "Tiruvannamalai District Basketball Team",
       "bullets": [
-        { "text": "Captained district squad to district championships and Tamil Nadu State Semi-Finals." }
+        {
+          "text": "Captained district squad to district championships and Tamil Nadu State Semi-Finals."
+        }
       ]
     }
   ],
   "recognitions": [
-    { "title": "SRM National IoT Hackathon Winner", "kind": "1st Place • National", "image": "/cert/winner_srm_iort.webp" },
-    { "title": "Rapid Fire & Tech Quiz Winner (CIT)", "kind": "1st Place • Collegiate", "image": "/cert/winner_techquiz.webp" },
-    { "title": "Innovesta '26 Project Expo Winner", "kind": "Winner • Flagship Showcase", "image": "/award/awa1.webp" },
-    { "title": "HacktriX 24H Live Hackathon", "kind": "National Winner", "image": "/award/awa2.webp" },
-    { "title": "Sairam National Hackathon", "kind": "Credential", "image": "/cert/hackathon_sairam.webp" },
-    { "title": "DevStorm National Hackathon", "kind": "Recognition", "image": "/cert/hackathon_devstrom.webp" }
+    {
+      "title": "SRM National IoT Hackathon Winner",
+      "kind": "1st Place • National",
+      "image": "/cert/winner_srm_iort.webp"
+    },
+    {
+      "title": "Rapid Fire & Tech Quiz Winner (CIT)",
+      "kind": "1st Place • Collegiate",
+      "image": "/cert/winner_techquiz.webp"
+    },
+    {
+      "title": "Innovesta '26 Project Expo Winner",
+      "kind": "Winner • Flagship Showcase",
+      "image": "/award/awa1.webp"
+    },
+    {
+      "title": "HacktriX 24H Live Hackathon",
+      "kind": "National Winner",
+      "image": "/award/awa2.webp"
+    },
+    {
+      "title": "Sairam National Hackathon",
+      "kind": "Credential",
+      "image": "/cert/hackathon_sairam.webp"
+    },
+    {
+      "title": "DevStorm National Hackathon",
+      "kind": "Recognition",
+      "image": "/cert/hackathon_devstrom.webp"
+    }
   ],
   "ecosystemClusters": [
     {
       "title": "Frontend",
       "icon": "fas fa-code text-cyan",
       "items": [
-        { "name": "React", "icon": "fab fa-react text-cyan", "prof": "Proficient" },
-        { "name": "Next.js 16", "icon": "fas fa-layer-group text-white", "prof": "Proficient" },
-        { "name": "TypeScript", "icon": "fab fa-js text-amber", "prof": "Proficient" },
-        { "name": "Tailwind CSS", "icon": "fas fa-wind text-cyan", "prof": "Advanced", "highlight": true },
-        { "name": "HTML5 & CSS3", "icon": "fab fa-html5 text-orange", "prof": "Advanced", "highlight": true }
+        {
+          "name": "React",
+          "icon": "fab fa-react text-cyan",
+          "prof": "Proficient"
+        },
+        {
+          "name": "Next.js 16",
+          "icon": "fas fa-layer-group text-white",
+          "prof": "Proficient"
+        },
+        {
+          "name": "TypeScript",
+          "icon": "fab fa-js text-amber",
+          "prof": "Proficient"
+        },
+        {
+          "name": "Tailwind CSS",
+          "icon": "fas fa-wind text-cyan",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "HTML5 & CSS3",
+          "icon": "fab fa-html5 text-orange",
+          "prof": "Advanced",
+          "highlight": true
+        }
       ]
     },
     {
       "title": "Backend & AI",
       "icon": "fas fa-server text-emerald",
       "items": [
-        { "name": "Python", "icon": "fab fa-python text-cyan", "prof": "Advanced", "highlight": true },
-        { "name": "5-Tier Hybrid RAG", "icon": "fas fa-brain text-emerald", "prof": "Advanced", "highlight": true },
-        { "name": "FastAPI", "icon": "fas fa-bolt text-emerald", "prof": "Advanced", "highlight": true },
-        { "name": "Flask", "icon": "fas fa-flask text-white", "prof": "Proficient" },
-        { "name": "MySQL & Prisma", "icon": "fas fa-database text-cyan", "prof": "Proficient" }
+        {
+          "name": "Python",
+          "icon": "fab fa-python text-cyan",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "5-Tier Hybrid RAG",
+          "icon": "fas fa-brain text-emerald",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "FastAPI",
+          "icon": "fas fa-bolt text-emerald",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "Flask",
+          "icon": "fas fa-flask text-white",
+          "prof": "Proficient"
+        },
+        {
+          "name": "MySQL & Prisma",
+          "icon": "fas fa-database text-cyan",
+          "prof": "Proficient"
+        }
       ]
     },
     {
       "title": "Tools & Cloud",
       "icon": "fas fa-tools text-amber",
       "items": [
-        { "name": "Git & GitHub", "icon": "fab fa-git-alt text-amber", "prof": "Advanced", "highlight": true },
-        { "name": "Vercel Hosting", "icon": "fas fa-cloud text-cyan", "prof": "Advanced", "highlight": true },
-        { "name": "Docker", "icon": "fab fa-docker text-cyan", "prof": "Proficient" },
-        { "name": "Linux & CLI", "icon": "fas fa-terminal text-emerald", "prof": "Solid" },
-        { "name": "ESP32 / IoT", "icon": "fas fa-microchip text-emerald", "prof": "Proficient" }
+        {
+          "name": "Git & GitHub",
+          "icon": "fab fa-git-alt text-amber",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "Vercel Hosting",
+          "icon": "fas fa-cloud text-cyan",
+          "prof": "Advanced",
+          "highlight": true
+        },
+        {
+          "name": "Docker",
+          "icon": "fab fa-docker text-cyan",
+          "prof": "Proficient"
+        },
+        {
+          "name": "Linux & CLI",
+          "icon": "fas fa-terminal text-emerald",
+          "prof": "Solid"
+        },
+        {
+          "name": "ESP32 / IoT",
+          "icon": "fas fa-microchip text-emerald",
+          "prof": "Proficient"
+        }
       ]
     }
   ]

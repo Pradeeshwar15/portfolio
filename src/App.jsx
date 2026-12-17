@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { MotionConfig } from 'framer-motion';
 import AmbientCanvas from './components/AmbientCanvas';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
 import WorkstationSection from './components/WorkstationSection';
 import AboutSection from './components/AboutSection';
+import ServicesSection from './components/ServicesSection';
 import ProjectsSection from './components/ProjectsSection';
 import EducationSection from './components/EducationSection';
 import SkillsSection from './components/SkillsSection';
@@ -44,7 +46,7 @@ export default function App() {
   );
 
   return (
-    <>
+    <MotionConfig reducedMotion="user" transition={{ ease: [0.16, 1, 0.3, 1], duration: 0.55 }}>
       <AmbientCanvas />
       <Navbar />
 
@@ -52,6 +54,7 @@ export default function App() {
         <HeroSection />
         <WorkstationSection />
         <AboutSection />
+        <ServicesSection />
         <ProjectsSection
           onInspectProject={(proj) => {
             setInspectedRecognition(null);
@@ -78,6 +81,6 @@ export default function App() {
       />
 
       <HudToast message={toastMessage} />
-    </>
+    </MotionConfig>
   );
 }

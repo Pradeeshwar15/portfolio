@@ -112,6 +112,15 @@ export default function ProjectsSection({ onInspectProject }) {
               <div
                 className="browser-frame-col"
                 onClick={() => onInspectProject(project)}
+                onMouseMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -7;
+                  const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 9;
+                  e.currentTarget.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(1.01)`;
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)';
+                }}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {

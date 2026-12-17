@@ -390,7 +390,7 @@ body {
 }
 .hero-title {
   font-family: var(--font-heading);
-  font-size: clamp(2.15rem, 5.2vw, 4.2rem);
+  font-size: clamp(2.1rem, 4.15vw, 3.55rem);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -466,292 +466,66 @@ body {
   transform: translateY(-2px);
 }
 
-/* ── HERO-CONFINED PHYSICS LANYARD STAGE ─────────────────────── */
-.hero-lanyard-stage {
+/* ── HERO 3D ANIMATED PORTRAIT STAGE ─────────────────────────── */
+.hero-3d-stage {
   position: relative;
-  height: 500px;
+  height: clamp(390px, 54vh, 520px);
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  user-select: none;
-  cursor: grab;
-  perspective: 1200px;
-}
-.hero-lanyard-stage:active { cursor: grabbing; }
-
-.lanyard-ceiling-anchor {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 20;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  pointer-events: none;
-}
-.ceiling-bracket {
-  width: 68px;
-  height: 12px;
-  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
-  border-radius: 0 0 8px 8px;
-  border-left: 1px solid #475569;
-  border-right: 1px solid #475569;
-  border-bottom: 1px solid #475569;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8), 0 0 10px rgba(16, 185, 129, 0.3);
-}
-.ceiling-clip {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: rgba(16, 185, 129, 0.25);
-  border: 1.5px solid var(--c-emerald);
-  margin-top: -2px;
-  display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-}
-.clip-pivot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--c-emerald);
-  box-shadow: 0 0 6px var(--c-emerald);
-}
-
-.lanyard-svg-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-  overflow: visible;
-}
-#lanyard-path {
-  stroke: rgba(16, 185, 129, 0.85);
-  stroke-width: 2.5;
-  fill: none;
-  stroke-linecap: round;
-  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.6));
-}
-#lanyard-clip-circle {
-  fill: var(--c-emerald);
-  filter: drop-shadow(0 0 6px var(--c-emerald));
-}
-
-.lanyard-card {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 250px;
-  z-index: 25;
-  cursor: grab;
   user-select: none;
-  touch-action: none;
-  perspective: 1000px;
-  will-change: transform;
 }
-.lanyard-card:active { cursor: grabbing; }
-
-.card-inner-3d {
-  position: relative;
-  width: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.6s var(--ease-spring);
-}
-.card-inner-3d.flipped {
-  transform: rotateY(180deg);
-}
-
-.card-face {
-  width: 100%;
-  border-radius: var(--radius-lg);
-  padding: 1.25rem 1.25rem 1.1rem;
-  text-align: center;
-  border: 1px solid rgba(16, 185, 129, 0.35);
-  background: rgba(8, 14, 28, 0.94);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95), 0 0 25px rgba(16, 185, 129, 0.2);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.card-front { position: relative; }
-.card-back {
-  position: absolute;
-  inset: 0;
-  transform: rotateY(180deg);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  text-align: left;
-  padding: 1rem 1.1rem;
-}
-
-.card-lanyard-slot {
-  width: 36px;
-  height: 7px;
-  background: #030712;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: var(--radius-pill);
-  margin: 0 auto 0.85rem;
-}
-.card-avatar-box {
-  position: relative;
-  width: 90px;
-  height: 90px;
-  margin: 0 auto 0.85rem;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  border: 2px solid rgba(16, 185, 129, 0.4);
-  background: #020409;
-}
-.card-avatar-box img {
+.hero-3d-canvas-host {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  position: relative;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+  cursor: grab;
 }
-.avatar-live-indicator {
+.hero-3d-canvas-host:active { cursor: grabbing; }
+.hero-3d-canvas-host.ready { opacity: 1; }
+.hero-3d-canvas-host canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+.hero-3d-loader {
   position: absolute;
-  bottom: 4px;
-  right: 4px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c-emerald);
-  border: 2px solid #030712;
-  box-shadow: 0 0 8px var(--c-emerald);
-}
-.card-user-name {
-  font-family: var(--font-heading);
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffffff;
-  margin-bottom: 0.2rem;
-}
-.card-user-title {
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--c-emerald);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.card-footer-meta {
-  margin-top: 1rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.68rem;
-  color: var(--text-muted);
-}
-.chip-graphic {
-  width: 18px;
-  height: 14px;
-  border-radius: 3px;
-  background: rgba(245, 158, 11, 0.2);
-  border: 1px solid rgba(245, 158, 11, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.chip-wire {
-  width: 6px;
-  height: 4px;
-  background: rgba(245, 158, 11, 0.8);
-  border-radius: 1px;
-}
-.card-badge-status { color: var(--c-emerald); font-weight: 700; }
-.card-barcode {
-  font-size: 0.65rem;
-  color: var(--text-dim);
-  letter-spacing: 0.16em;
-  margin-top: 0.6rem;
-}
-.card-magstripe {
-  width: calc(100% + 2.2rem);
-  margin-left: -1.1rem;
-  height: 28px;
-  background: linear-gradient(180deg, #111827 0%, #030712 100%);
-  border-top: 1px solid #1f2937;
-  border-bottom: 1px solid #1f2937;
-  margin-top: 0.2rem;
-  margin-bottom: 0.6rem;
-}
-.card-back-body {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.68rem;
-}
-.card-chip-back { display: flex; align-items: center; gap: 0.5rem; }
-.card-back-serial { color: var(--text-dim); font-size: 0.62rem; letter-spacing: 0.08em; }
-.card-back-univ {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  border-left: 2px solid var(--c-emerald);
-  padding-left: 0.5rem;
-}
-.card-back-univ strong { color: #ffffff; font-size: 0.68rem; }
-.card-signature-line {
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px dashed rgba(255, 255, 255, 0.2);
-  padding: 0.3rem 0.5rem;
-  border-radius: 4px;
-  display: flex;
-  flex-direction: column;
-}
-.sig-label { font-size: 0.54rem; color: var(--text-muted); }
-.sig-val {
-  font-family: 'Brush Script MT', cursive, sans-serif;
-  font-size: 1.05rem;
-  color: #38bdf8;
-  line-height: 1.2;
-}
-.card-back-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 0.3rem;
-  padding-top: 0.4rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.card-qr-box {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  background: rgba(10, 102, 194, 0.2);
-  border: 1px solid rgba(10, 102, 194, 0.6);
-  color: #38bdf8;
-  padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-sm);
-  font-size: 0.64rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: var(--trans-fast);
-}
-.card-qr-box:hover { background: #0a66c2; color: #ffffff; }
-.card-security-seal { font-size: 0.56rem; color: var(--c-emerald); letter-spacing: 0.08em; }
-
-.lanyard-hint-badge {
-  position: absolute;
-  bottom: 0.5rem;
-  padding: 0.35rem 0.85rem;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  color: var(--c-emerald);
+  background: rgba(8, 15, 30, 0.85);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  padding: 0.45rem 0.9rem;
   border-radius: var(--radius-pill);
-  background: rgba(3, 7, 18, 0.85);
+  z-index: 5;
+}
+.hero-3d-hint {
+  position: absolute;
+  bottom: 0.25rem;
+  padding: 0.32rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: rgba(3, 7, 18, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   pointer-events: none;
 }
-.lanyard-hint-badge i { color: var(--c-emerald); }
+.hero-3d-fallback {
+  padding: 1rem;
+  max-width: 280px;
+}
+.hero-3d-fallback img {
+  width: 100%;
+  border-radius: var(--radius-md);
+  display: block;
+}
 
 /* ── TECH MARQUEE ────────────────────────────────────────────── */
 .tech-marquee-wrapper {
@@ -1219,6 +993,8 @@ body {
   overflow: hidden;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
   cursor: pointer;
+  transition: transform 0.22s ease-out, box-shadow 0.25s ease;
+  will-change: transform;
 }
 .browser-window-header {
   padding: 0.65rem 1rem;
@@ -1643,7 +1419,7 @@ body {
     font-size: 0.72rem;
   }
   .hero-section { padding-top: 6.25rem; }
-  .hero-lanyard-stage { height: 460px; overflow: hidden; }
+  .hero-3d-stage { height: 390px; }
   .nav-links {
     position: fixed;
     top: 5rem;

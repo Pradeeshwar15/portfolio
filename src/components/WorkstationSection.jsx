@@ -439,7 +439,7 @@ export default function WorkstationSection() {
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
     const renderLoop = () => {
-      smoothProgress += (targetProgress - smoothProgress) * 0.075;
+      smoothProgress += (targetProgress - smoothProgress) * 0.068;
       setScrollPct(Math.round(smoothProgress * 100));
 
       // 3-Stage Slow Opening Curve:

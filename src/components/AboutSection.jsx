@@ -89,6 +89,8 @@ export default function AboutSection() {
                 src={profile.avatarUrl}
                 alt={profile.name}
                 className="badge-avatar"
+                loading="lazy"
+                decoding="async"
                 onError={(e) => {
                   e.currentTarget.src = profile.avatarFallback;
                 }}

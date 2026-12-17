@@ -20,7 +20,7 @@ function createBlankProject() {
     highlights: ['Key architecture highlight', 'Measurable impact or latency metric'],
     techStack: ['React', 'FastAPI', 'Python'],
     browserUrl: `${id}.vercel.app`,
-    image: '/proj/pravix.jpg',
+    image: '/proj/pravix.webp',
     primaryAction: { label: 'View Code', url: 'https://github.com/Pradeeshwar15' },
   };
 }

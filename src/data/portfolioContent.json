@@ -16,10 +16,10 @@
     "github": "https://github.com/Pradeeshwar15",
     "linkedin": "https://linkedin.com/in/pradeeshwars",
     "resumeUrl": "/Pradeeshwar_Resume.pdf",
-    "avatarUrl": "/photo_recent.png",
-    "avatarFallback": "/profile.png",
-    "openToWorkAvatar": "/avatar_opentowork.png",
-    "linkedinScreenshot": "/linkedin_profile.jpg"
+    "avatarUrl": "/photo_recent.webp",
+    "avatarFallback": "/profile.webp",
+    "openToWorkAvatar": "/avatar_opentowork.webp",
+    "linkedinScreenshot": "/linkedin_profile.webp"
   },
   "hero": {
     "greeting": "Hello",
@@ -243,7 +243,7 @@
       ],
       "techStack": ["Next.js 16", "TypeScript", "Prisma", "MySQL", "FastAPI"],
       "browserUrl": "pravix-ai.vercel.app",
-      "image": "/proj/pravix.jpg",
+      "image": "/proj/pravix.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -261,7 +261,7 @@
       ],
       "techStack": ["Python", "Flask", "LLM / RAG", "VS Code API"],
       "browserUrl": "evaluate-me.dev",
-      "image": "/proj/evaluate.png",
+      "image": "/proj/evaluate.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -279,7 +279,7 @@
       ],
       "techStack": ["Python / C++", "OS Scheduling", "Benchmarking"],
       "browserUrl": "sdas-kernel.dev",
-      "image": "/proj/sdas.jpg",
+      "image": "/proj/sdas.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -297,7 +297,7 @@
       ],
       "techStack": ["Flask", "LLM / RAG", "VS Code API"],
       "browserUrl": "sidekick-ai.vscode",
-      "image": "/proj/sideKickAI.png",
+      "image": "/proj/sideKickAI.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -315,7 +315,7 @@
       ],
       "techStack": ["FastAPI", "ESP32", "Firebase", "IoT"],
       "browserUrl": "greenpal-iot.cloud",
-      "image": "/proj/Greenpal.jpeg",
+      "image": "/proj/Greenpal.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -333,7 +333,7 @@
       ],
       "techStack": ["Flask", "Arduino UNO R4", "ThingSpeak"],
       "browserUrl": "orihome-cloud.io",
-      "image": "/proj/Orihome.jpeg",
+      "image": "/proj/Orihome.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -351,7 +351,7 @@
       ],
       "techStack": ["Python", "Pandas", "Optimization"],
       "browserUrl": "examseat-alloc.app",
-      "image": "/proj/ExamSeat.jpeg",
+      "image": "/proj/ExamSeat.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -369,7 +369,7 @@
       ],
       "techStack": ["Python", "Flask", "Voice Synthesis", "NLP"],
       "browserUrl": "dralan-linguistics.org",
-      "image": "/proj/pro6.jpeg",
+      "image": "/proj/pro6.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     },
     {
@@ -387,7 +387,7 @@
       ],
       "techStack": ["CNN", "FastAPI", "Maps API", "Computer Vision"],
       "browserUrl": "urbanite-civic.gov",
-      "image": "/proj/pro7.jpeg",
+      "image": "/proj/pro7.webp",
       "primaryAction": { "label": "View Code", "url": "https://github.com/Pradeeshwar15" }
     }
   ],
@@ -420,12 +420,12 @@
     }
   ],
   "recognitions": [
-    { "title": "SRM National IoT Hackathon Winner", "kind": "1st Place • National", "image": "/cert/winner_srm_iort.jpg" },
-    { "title": "Rapid Fire & Tech Quiz Winner (CIT)", "kind": "1st Place • Collegiate", "image": "/cert/winner_techquiz.jpg" },
-    { "title": "Innovesta '26 Project Expo Winner", "kind": "Winner • Flagship Showcase", "image": "/award/awa1.jpeg" },
-    { "title": "HacktriX 24H Live Hackathon", "kind": "National Winner", "image": "/award/awa2.jpeg" },
-    { "title": "Sairam National Hackathon", "kind": "Credential", "image": "/cert/hackathon_sairam.jpg" },
-    { "title": "DevStorm National Hackathon", "kind": "Recognition", "image": "/cert/hackathon_devstrom.jpg" }
+    { "title": "SRM National IoT Hackathon Winner", "kind": "1st Place • National", "image": "/cert/winner_srm_iort.webp" },
+    { "title": "Rapid Fire & Tech Quiz Winner (CIT)", "kind": "1st Place • Collegiate", "image": "/cert/winner_techquiz.webp" },
+    { "title": "Innovesta '26 Project Expo Winner", "kind": "Winner • Flagship Showcase", "image": "/award/awa1.webp" },
+    { "title": "HacktriX 24H Live Hackathon", "kind": "National Winner", "image": "/award/awa2.webp" },
+    { "title": "Sairam National Hackathon", "kind": "Credential", "image": "/cert/hackathon_sairam.webp" },
+    { "title": "DevStorm National Hackathon", "kind": "Recognition", "image": "/cert/hackathon_devstrom.webp" }
   ],
   "ecosystemClusters": [
     {

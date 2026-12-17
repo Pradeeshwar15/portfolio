@@ -361,6 +361,8 @@ export default function FooterLanyard() {
                   src={profile.openToWorkAvatar}
                   alt={`${profile.name} #OpenToWork portrait`}
                   className="badge-avatar-img"
+                  loading="lazy"
+                  decoding="async"
                   draggable="false"
                   onError={(e) => {
                     e.currentTarget.src = profile.avatarUrl;

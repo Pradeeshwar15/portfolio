@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { PROFILE } from '../data/portfolioData';
+import { usePortfolioData } from '../context/PortfolioDataContext';
 
-function createPedestalGlowTexture() {
+function createPedestalGlowTexture(THREE) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -22,7 +21,7 @@ function createPedestalGlowTexture() {
  * Builds a low-glare dark studio PMREM environment so metallic rings catch subtle
  * highlights without washing out the portrait's natural skin tone and suit.
  */
-function createStudioEnvRenderTarget(renderer) {
+function createStudioEnvRenderTarget(THREE, renderer) {
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(0x0b1120);
@@ -49,6 +48,8 @@ function createStudioEnvRenderTarget(renderer) {
 }
 
 export default function HeroAvatar3D() {
+  const { data } = usePortfolioData();
+  const profile = data.profile || {};
   const hostRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -57,29 +58,43 @@ export default function HeroAvatar3D() {
     const host = hostRef.current;
     if (!host) return undefined;
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglFailed(true);
-      return undefined;
-    }
+    let disposed = false;
+    let cleanup = null;
 
-    if (!renderer.getContext()) {
-      setWebglFailed(true);
-      return undefined;
-    }
+    (async () => {
+      let THREE;
+      try {
+        THREE = await import('three');
+      } catch {
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
+      if (disposed) return;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
 
-    const envRT = createStudioEnvRenderTarget(renderer);
+      if (!renderer.getContext()) {
+        renderer.dispose();
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.02;
+
+      const envRT = createStudioEnvRenderTarget(THREE, renderer);
 
     const scene = new THREE.Scene();
     scene.environment = envRT.texture;
@@ -130,21 +145,23 @@ export default function HeroAvatar3D() {
 
     // Texture Loader for Albedo Cutout + Subtle Depth Map + Tangent Normal Map
     const manager = new THREE.LoadingManager();
-    manager.onLoad = () => setLoaded(true);
+    manager.onLoad = () => {
+      if (!disposed) setLoaded(true);
+    };
     const texLoader = new THREE.TextureLoader(manager);
 
-    const albedoTex = texLoader.load('/models/portrait_albedo.png');
+    const albedoTex = texLoader.load('/models/portrait_albedo.webp');
     albedoTex.colorSpace = THREE.SRGBColorSpace;
     albedoTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-    const maskTex = texLoader.load('/models/portrait_mask.png');
-    const depthTex = texLoader.load('/models/portrait_depth.png');
-    const normalTex = texLoader.load('/models/portrait_normal.png');
+    const maskTex = texLoader.load('/models/portrait_mask.webp');
+    const depthTex = texLoader.load('/models/portrait_depth.webp');
+    const normalTex = texLoader.load('/models/portrait_normal.webp');
 
-    // High-density 3D portrait mesh with gentle relief to prevent facial distortion
+    // Optimized 3D portrait mesh with gentle relief to prevent facial distortion
     const portraitW = 2.1;
     const portraitH = 2.7;
-    const portraitGeo = new THREE.PlaneGeometry(portraitW, portraitH, 160, 200);
+    const portraitGeo = new THREE.PlaneGeometry(portraitW, portraitH, 96, 120);
 
     const portraitMat = new THREE.MeshPhysicalMaterial({
       map: albedoTex,
@@ -247,7 +264,7 @@ export default function HeroAvatar3D() {
     innerRingGroup.add(node3, node4);
 
     // Pedestal Floor Glow (sized cleanly inside canvas bounds so edges fade smoothly to zero)
-    const glowTex = createPedestalGlowTexture();
+    const glowTex = createPedestalGlowTexture(THREE);
     const glowGeo = new THREE.PlaneGeometry(2.7, 2.7);
     glowGeo.rotateX(-Math.PI / 2);
     const glowMat = new THREE.MeshBasicMaterial({
@@ -321,7 +338,23 @@ export default function HeroAvatar3D() {
       pulseEnergy = 1.0;
     };
 
+    let isVisible = true;
+    const visObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+            },
+            { rootMargin: '120px' }
+          )
+        : null;
+    if (visObserver) visObserver.observe(host);
+
     const animate = () => {
+      if (disposed) return;
+      rafId = requestAnimationFrame(animate);
+      if (!isVisible || document.hidden) return;
+
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.elapsedTime;
       const frameScale = delta * 60;
@@ -365,7 +398,6 @@ export default function HeroAvatar3D() {
       innerRingMat.emissiveIntensity = 0.55 + pulseEnergy * 1.2;
 
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(animate);
     };
 
     let resizeObserver;
@@ -382,7 +414,8 @@ export default function HeroAvatar3D() {
 
     rafId = requestAnimationFrame(animate);
 
-    return () => {
+    cleanup = () => {
+      if (visObserver) visObserver.disconnect();
       if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       host.removeEventListener('pointerdown', onPointerDown);
@@ -406,6 +439,12 @@ export default function HeroAvatar3D() {
       envRT.dispose();
       renderer.dispose();
     };
+    })();
+
+    return () => {
+      disposed = true;
+      if (cleanup) cleanup();
+    };
   }, []);
 
   if (webglFailed) {
@@ -413,10 +452,12 @@ export default function HeroAvatar3D() {
       <div className="hero-3d-stage">
         <div className="hero-3d-fallback glass-panel">
           <img
-            src="/models/portrait_albedo.png"
-            alt={PROFILE.name}
+            src="/models/portrait_albedo.webp"
+            alt={profile.name}
+            decoding="async"
+            fetchPriority="high"
             onError={(e) => {
-              e.currentTarget.src = PROFILE.avatarUrl;
+              e.currentTarget.src = profile.avatarUrl;
             }}
           />
         </div>
@@ -427,9 +468,13 @@ export default function HeroAvatar3D() {
   return (
     <div className="hero-3d-stage">
       {!loaded && (
-        <div className="hero-3d-loader font-mono">
-          <span className="status-pulse-dot" />
-          <span>Initializing 3D Portrait...</span>
+        <div className="hero-3d-instant-preview" aria-hidden="true">
+          <img
+            src="/models/portrait_albedo.webp"
+            alt=""
+            fetchPriority="high"
+            decoding="async"
+          />
         </div>
       )}
       <div

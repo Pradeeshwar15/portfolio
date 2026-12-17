@@ -207,7 +207,7 @@ export function EducationSkillsEditor({
       {
         title: 'New Award / Certification',
         kind: 'Winner • 2026',
-        image: '/cert/winner_srm_iort.jpg',
+        image: '/cert/winner_srm_iort.webp',
       },
       ...recognitions,
     ]);

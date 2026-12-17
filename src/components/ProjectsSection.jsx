@@ -173,7 +173,7 @@ export default function ProjectsSection({ onInspectProject }) {
                   <div className="browser-nav-dots">•••</div>
                 </div>
                 <div className="browser-screenshot-viewport">
-                  <img src={project.image} alt={project.title} loading="lazy" />
+                  <img src={project.image} alt={project.title} loading="lazy" decoding="async" />
                   <span className="browser-inspect-hint">Click to enlarge</span>
                 </div>
               </div>

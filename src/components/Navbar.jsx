@@ -71,6 +71,9 @@ export default function Navbar() {
               <img
                 src={profile.avatarUrl}
                 alt={profile.name}
+                width={40}
+                height={40}
+                decoding="async"
                 onError={(e) => {
                   e.currentTarget.src = profile.avatarFallback;
                 }}

@@ -70,7 +70,7 @@ export default function EducationSection({ onInspectRecognition }) {
               className="recognition-tile"
               onClick={() => onInspectRecognition(rec)}
             >
-              <img src={rec.image} alt={rec.title} className="recognition-thumb" loading="lazy" />
+              <img src={rec.image} alt={rec.title} className="recognition-thumb" loading="lazy" decoding="async" />
               <div className="recognition-meta">
                 <span className="recognition-kind font-mono">{rec.kind}</span>
                 <div className="recognition-name">{rec.title}</div>

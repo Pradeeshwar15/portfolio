@@ -4,7 +4,6 @@ import { PortfolioDataProvider, usePortfolioData } from './context/PortfolioData
 import AmbientCanvas from './components/AmbientCanvas';
 import Navbar from './components/Navbar';
 import HeroSection from './components/HeroSection';
-import WorkstationSection from './components/WorkstationSection';
 import AboutSection from './components/AboutSection';
 import ServicesSection from './components/ServicesSection';
 import ProjectsSection from './components/ProjectsSection';
@@ -15,6 +14,7 @@ import InspectModal from './components/InspectModal';
 import HudToast from './components/HudToast';
 import './styles/draft-pill.css';
 
+const WorkstationSection = lazy(() => import('./components/WorkstationSection'));
 const AdminWorkspace = lazy(() => import('./components/admin/AdminWorkspace'));
 
 function isAdminLocation() {
@@ -103,7 +103,9 @@ function PortfolioShell() {
 
       <main className="page-container">
         <HeroSection />
-        <WorkstationSection />
+        <Suspense fallback={<section id="workstation" className="workstation-section" style={{ minHeight: '60vh' }} />}>
+          <WorkstationSection />
+        </Suspense>
         <AboutSection />
         <ServicesSection />
         <ProjectsSection

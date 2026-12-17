@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { usePortfolioData } from '../context/PortfolioDataContext';
 
-function createRoundedRectShape(width, height, radius) {
+function createRoundedRectShape(THREE, width, height, radius) {
   const shape = new THREE.Shape();
   const x = -width / 2;
   const y = -height / 2;
@@ -19,7 +17,7 @@ function createRoundedRectShape(width, height, radius) {
   return shape;
 }
 
-function createAppleLogoTexture() {
+function createAppleLogoTexture(THREE) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -56,7 +54,7 @@ function createAppleLogoTexture() {
   return texture;
 }
 
-function createFloorGlowTexture() {
+function createFloorGlowTexture(THREE) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 512;
@@ -147,30 +145,52 @@ export default function WorkstationSection() {
     const host = canvasHostRef.current;
     if (!section || !host) return undefined;
 
-    let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({
-        antialias: true,
-        alpha: true,
-        powerPreference: 'high-performance',
-      });
-    } catch {
-      setWebglFailed(true);
-      return undefined;
-    }
+    let disposed = false;
+    let started = false;
+    let cleanup = null;
 
-    if (!renderer.getContext()) {
-      setWebglFailed(true);
-      return undefined;
-    }
+    const initWorkstation = async () => {
+      if (started || disposed) return;
+      started = true;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.02;
+      let THREE;
+      let RoomEnvironment;
+      try {
+        [THREE, { RoomEnvironment }] = await Promise.all([
+          import('three'),
+          import('three/examples/jsm/environments/RoomEnvironment.js'),
+        ]);
+      } catch {
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
+      if (disposed) return;
 
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: true,
+          powerPreference: 'high-performance',
+        });
+      } catch {
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
+
+      if (!renderer.getContext()) {
+        renderer.dispose();
+        if (!disposed) setWebglFailed(true);
+        return;
+      }
+
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.02;
+
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      const envTexture = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
     const updateSize = () => {
       const w = host.clientWidth || 960;
@@ -239,7 +259,7 @@ export default function WorkstationSection() {
     const baseW = 3.24;
     const baseD = 2.24;
     const baseH = 0.075;
-    const baseShape = createRoundedRectShape(baseW, baseD, 0.12);
+    const baseShape = createRoundedRectShape(THREE, baseW, baseD, 0.12);
     const baseGeo = new THREE.ExtrudeGeometry(baseShape, {
       depth: baseH,
       bevelEnabled: true,
@@ -294,7 +314,7 @@ export default function WorkstationSection() {
     macbookGroup.add(spaceMesh);
 
     // Force Touch Trackpad
-    const trackpadShape = createRoundedRectShape(1.24, 0.72, 0.05);
+    const trackpadShape = createRoundedRectShape(THREE, 1.24, 0.72, 0.05);
     const trackpadGeo = new THREE.ExtrudeGeometry(trackpadShape, {
       depth: 0.006,
       bevelEnabled: false,
@@ -328,7 +348,7 @@ export default function WorkstationSection() {
     const lidW = 3.24;
     const lidH = 2.18;
     const lidT = 0.038;
-    const lidShape = createRoundedRectShape(lidW, lidH, 0.12);
+    const lidShape = createRoundedRectShape(THREE, lidW, lidH, 0.12);
     const lidGeo = new THREE.ExtrudeGeometry(lidShape, {
       depth: lidT,
       bevelEnabled: true,
@@ -341,7 +361,7 @@ export default function WorkstationSection() {
     lidPivot.add(lidShell);
 
     // Outer Lid Apple Logo Plate (faces -Z locally -> UP when lid is closed at +PI/2!)
-    const appleTex = createAppleLogoTexture();
+    const appleTex = createAppleLogoTexture(THREE);
     const appleGeo = new THREE.PlaneGeometry(0.72, 0.72);
     const appleMat = new THREE.MeshStandardMaterial({
       map: appleTex,
@@ -358,7 +378,7 @@ export default function WorkstationSection() {
     lidPivot.add(appleLogoMesh);
 
     // Inner Black Glass Bezel
-    const innerBezelShape = createRoundedRectShape(lidW - 0.06, lidH - 0.06, 0.09);
+    const innerBezelShape = createRoundedRectShape(THREE, lidW - 0.06, lidH - 0.06, 0.09);
     const innerBezelGeo = new THREE.ShapeGeometry(innerBezelShape);
     const innerBezelMesh = new THREE.Mesh(innerBezelGeo, bezelMat);
     innerBezelMesh.position.set(0, lidH / 2, lidT / 2 + 0.012);
@@ -366,8 +386,8 @@ export default function WorkstationSection() {
 
     // Liquid Retina Display Mesh with authentic LinkedIn image + Safari chrome
     const screenCanvas = document.createElement('canvas');
-    screenCanvas.width = 2048;
-    screenCanvas.height = 1260;
+    screenCanvas.width = 1440;
+    screenCanvas.height = 886;
     drawRetinaScreenCanvas(screenCanvas, null);
 
     const screenTexture = new THREE.CanvasTexture(screenCanvas);
@@ -405,7 +425,7 @@ export default function WorkstationSection() {
     lidPivot.add(camNotchMesh);
 
     // Soft radial desk glow disc underneath MacBook (no hard circle edges)
-    const floorGlowTex = createFloorGlowTexture();
+    const floorGlowTex = createFloorGlowTexture(THREE);
     const glowGeo = new THREE.PlaneGeometry(5.6, 5.6);
     glowGeo.rotateX(-Math.PI / 2);
     const glowMat = new THREE.MeshBasicMaterial({
@@ -440,7 +460,12 @@ export default function WorkstationSection() {
 
     const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+    let isVisible = true;
     const renderLoop = () => {
+      if (disposed) return;
+      rafId = requestAnimationFrame(renderLoop);
+      if (!isVisible || document.hidden) return;
+
       smoothProgress += (targetProgress - smoothProgress) * 0.068;
       setScrollPct(Math.round(smoothProgress * 100));
 
@@ -481,8 +506,18 @@ export default function WorkstationSection() {
       setStageState((prev) => (prev !== nextStage ? nextStage : prev));
 
       renderer.render(scene, camera);
-      rafId = requestAnimationFrame(renderLoop);
     };
+
+    const visObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            ([entry]) => {
+              isVisible = entry.isIntersecting;
+            },
+            { rootMargin: '250px' }
+          )
+        : null;
+    if (visObserver) visObserver.observe(section);
 
     window.addEventListener('scroll', updateScrollTarget, { passive: true });
     window.addEventListener('mousemove', handlePointerMove, { passive: true });
@@ -490,7 +525,8 @@ export default function WorkstationSection() {
     updateScrollTarget();
     rafId = requestAnimationFrame(renderLoop);
 
-    return () => {
+    cleanup = () => {
+      if (visObserver) visObserver.disconnect();
       window.removeEventListener('scroll', updateScrollTarget);
       window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('resize', updateSize);
@@ -510,7 +546,30 @@ export default function WorkstationSection() {
       pmremGenerator.dispose();
       renderer.dispose();
     };
-  }, []);
+    };
+
+    let initObserver;
+    if (typeof IntersectionObserver !== 'undefined') {
+      initObserver = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            initObserver.disconnect();
+            initWorkstation();
+          }
+        },
+        { rootMargin: '550px' }
+      );
+      initObserver.observe(section);
+    } else {
+      initWorkstation();
+    }
+
+    return () => {
+      disposed = true;
+      if (initObserver) initObserver.disconnect();
+      if (cleanup) cleanup();
+    };
+  }, [profile.linkedinScreenshot]);
 
   const isOpened = stageState === 'open';
   const stageLabel = stageState === 'open' ? 'Opened' : stageState === 'opening' ? 'Opening...' : 'Closed';

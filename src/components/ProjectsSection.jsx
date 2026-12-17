@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { ChevronDown, ChevronUp, Layers } from 'lucide-react';
 import { PROJECTS } from '../data/portfolioData';
+import '../styles/projects-loadmore.css';
+
+const INITIAL_LIMIT = 3;
 
 const FILTERS = [
   { key: 'all', label: 'All Projects' },
@@ -11,6 +15,7 @@ const FILTERS = [
 
 export default function ProjectsSection({ onInspectProject }) {
   const [activeFilter, setActiveFilter] = useState('all');
+  const [showAll, setShowAll] = useState(false);
 
   const counts = useMemo(
     () => ({
@@ -22,10 +27,23 @@ export default function ProjectsSection({ onInspectProject }) {
     []
   );
 
-  const visibleProjects = useMemo(() => {
+  const filteredProjects = useMemo(() => {
     if (activeFilter === 'all') return PROJECTS;
     return PROJECTS.filter((p) => p.categories.includes(activeFilter));
   }, [activeFilter]);
+
+  const visibleProjects = useMemo(
+    () => (showAll ? filteredProjects : filteredProjects.slice(0, INITIAL_LIMIT)),
+    [filteredProjects, showAll]
+  );
+
+  const hasMore = filteredProjects.length > INITIAL_LIMIT;
+  const remainingCount = filteredProjects.length - INITIAL_LIMIT;
+
+  const handleFilterChange = (filterKey) => {
+    setActiveFilter(filterKey);
+    setShowAll(false);
+  };
 
   return (
     <section id="projects" className="projects-section">
@@ -39,7 +57,7 @@ export default function ProjectsSection({ onInspectProject }) {
         </div>
         <div className="projects-count-pill font-mono">
           <span>
-            {visibleProjects.length} of {PROJECTS.length} Projects
+            {visibleProjects.length} of {filteredProjects.length} Projects
           </span>
         </div>
       </div>
@@ -50,16 +68,21 @@ export default function ProjectsSection({ onInspectProject }) {
             key={f.key}
             type="button"
             className={`filter-tab ${activeFilter === f.key ? 'active' : ''}`}
-            onClick={() => setActiveFilter(f.key)}
+            onClick={() => handleFilterChange(f.key)}
           >
             {f.label} ({counts[f.key]})
           </button>
         ))}
       </div>
 
-      <motion.div layout className="projects-showcase-stack" id="projects-grid">
+      <motion.div
+        layout
+        transition={{ layout: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } }}
+        className="projects-showcase-stack"
+        id="projects-grid"
+      >
         <AnimatePresence mode="popLayout">
-          {visibleProjects.map((project) => (
+          {visibleProjects.map((project, index) => (
             <motion.article
               layout
               key={project.id}
@@ -67,7 +90,15 @@ export default function ProjectsSection({ onInspectProject }) {
               initial={{ opacity: 0, y: 18, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -12, scale: 0.97 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              transition={{
+                duration: 0.32,
+                delay:
+                  showAll && index >= INITIAL_LIMIT
+                    ? Math.min((index - INITIAL_LIMIT) * 0.045, 0.22)
+                    : 0,
+                ease: [0.16, 1, 0.3, 1],
+                layout: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+              }}
             >
               <div className="project-info-col">
                 <div>
@@ -148,6 +179,48 @@ export default function ProjectsSection({ onInspectProject }) {
           ))}
         </AnimatePresence>
       </motion.div>
+
+      <AnimatePresence initial={false}>
+        {hasMore && (
+          <motion.div
+            key="projects-load-more"
+            layout
+            className="projects-load-more-wrap"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{
+              duration: 0.3,
+              ease: [0.16, 1, 0.3, 1],
+              layout: { duration: 0.4, ease: [0.16, 1, 0.3, 1] },
+            }}
+          >
+            <motion.button
+              type="button"
+              className="projects-load-more-btn"
+              onClick={() => setShowAll((prev) => !prev)}
+              aria-expanded={showAll}
+              aria-controls="projects-grid"
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {showAll ? (
+                <>
+                  <ChevronUp size={17} strokeWidth={2.2} className="projects-load-more-icon" aria-hidden="true" />
+                  <span>Show Fewer Projects</span>
+                </>
+              ) : (
+                <>
+                  <Layers size={16} strokeWidth={2.1} className="projects-load-more-icon" aria-hidden="true" />
+                  <span>Load All Projects (+{remainingCount} more)</span>
+                  <ChevronDown size={17} strokeWidth={2.2} className="projects-load-more-icon" aria-hidden="true" />
+                </>
+              )}
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
